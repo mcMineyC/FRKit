@@ -25,6 +25,16 @@
     return self;
 }
 
+- (void)useSettingsLook {
+    // Stock Settings: black, white text, focus = dark fill + white outline (FRKStyleFocus). Components that
+    // fill the focused item with the accent (keyboard, dialogs) get a dark grey, which is close to that.
+    self.background = [UIColor blackColor];
+    self.card = FRKRGB(0x1c1c1e);
+    self.accent = FRKRGB(0x3a3a3c);
+    self.text = [UIColor whiteColor];
+    self.dim = FRKRGB(0x8e8e93);
+}
+
 @end
 
 CGSize FRKScreenSize(void) {
@@ -60,5 +70,29 @@ UILabel *FRKLabel(UIFont *font, UIColor *color, NSInteger lines) {
     l.font = font; l.textColor = color; l.numberOfLines = lines;
     l.backgroundColor = [UIColor clearColor];
     l.lineBreakMode = NSLineBreakByTruncatingTail;
+    return l;
+}
+
+void FRKStyleFocus(UIView *v, BOOL on) {
+    v.layer.backgroundColor = (on ? FRKRGB(0x262626) : [UIColor clearColor]).CGColor;
+    v.layer.borderColor = [UIColor whiteColor].CGColor;
+    v.layer.borderWidth = on ? MAX(1, FRKP(1.5)) : 0;
+    v.layer.cornerRadius = FRKP(2);
+    v.layer.shadowColor = [UIColor whiteColor].CGColor;
+    v.layer.shadowRadius = FRKP(6);
+    v.layer.shadowOpacity = on ? 0.45f : 0;
+    v.layer.shadowOffset = CGSizeZero;
+}
+
+CAShapeLayer *FRKGlyphLayer(CGRect frame, UIBezierPath *unitPath) {
+    // unitPath is drawn in a 100 x 100 box; scale it into frame, centered, aspect fit
+    CGFloat s = MIN(frame.size.width, frame.size.height) / 100.0;
+    CGAffineTransform tr = CGAffineTransformMakeTranslation((frame.size.width - 100 * s) / 2, (frame.size.height - 100 * s) / 2);
+    tr = CGAffineTransformScale(tr, s, s);
+    UIBezierPath *path = [unitPath copy];
+    [path applyTransform:tr];
+    CAShapeLayer *l = [CAShapeLayer layer];
+    l.frame = frame;
+    l.path = path.CGPath;
     return l;
 }

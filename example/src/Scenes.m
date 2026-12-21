@@ -212,6 +212,32 @@ static FRKScreen *SceneMenu(void) {
     return m;
 }
 
+// ---- FRKList -------------------------------------------------------------------
+
+static BOOL gWiFi = YES;
+
+static FRKScreen *SceneList(void) {
+    FRKListScreen *s = [FRKListScreen listWithTitle:@"Network" items:^NSArray *{
+        NSMutableArray *items = [NSMutableArray array];
+        [items addObject:[FRKListItem key:@"wifi" title:@"Wi-Fi" value:gWiFi ? @"On" : @"Off" action:^{ gWiFi = !gWiFi; }]];
+        [items addObject:[[FRKListItem key:@"about" title:@"About" value:nil action:^{ FRKToastNext(@"FRKit gallery"); }] withChevron]];
+        if (!gWiFi) return items;
+        [items addObject:[FRKListItem header:@"Networks" value:@"Searching…"]];
+        [items addObject:[FRKListItem key:@"net:home" title:@"Home" value:@"Connected" action:nil]];
+        [items addObject:[FRKListItem key:@"net:office" title:@"Office" value:nil action:nil]];
+        [items addObject:[FRKListItem note:@"Headers and notes are skipped by the focus"]];
+        return items;
+    }];
+    s.frkOnBuildTile = ^(UIView *tile) {
+        UIBezierPath *bars = [UIBezierPath bezierPath];
+        for (int i = 0; i < 4; i++) [bars appendPath:[UIBezierPath bezierPathWithRect:CGRectMake(6 + i * 24, 74 - i * 22, 16, 20 + i * 22)]];
+        CAShapeLayer *icon = FRKGlyphLayer(CGRectInset(tile.bounds, FRKP(66), FRKP(66)), bars);
+        icon.fillColor = FRKRGB(0x0c0c0c).CGColor;
+        [tile.layer addSublayer:icon];
+    };
+    return s;
+}
+
 // ---- FRKKeyboard ---------------------------------------------------------------
 
 static FRKScreen *SceneKeyboard(void) {
@@ -532,6 +558,7 @@ NSArray *GalleryScenes(void) {
             S(@"images", @"FRKImages", @"Loading modes", SceneImages),
             S(@"rows", @"FRKRows", @"Highlighted rows", SceneRows),
             S(@"menu", @"FRKMenu", @"Settings menu", SceneMenu),
+            S(@"list", @"FRKList", @"Settings-style screen", SceneList),
             S(@"keyboard", @"FRKKeyboard", @"Plain", SceneKeyboard),
             S(@"keyboard-secure", @"FRKKeyboard", @"Secure", SceneKeyboardSecure),
             S(@"pin-verify", @"FRKPinPad", @"Verify, 4 digits", ScenePinVerify),

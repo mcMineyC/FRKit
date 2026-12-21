@@ -49,6 +49,9 @@ BOOL FRKReparent(void *clsSym, void *metaSym, const char *name, const char *supe
 // Named fonts on purpose: the system UI font has no usable glyphs inside AppleTV.app on 8.4.x.
 @property (nonatomic, copy) NSString *regularFontName, *mediumFontName, *lightFontName;
 @property (nonatomic) CGFloat designHeight;     // 720
+// The black and white look of the stock Settings screens (Apple TV Software 7.x). Sets the five colours;
+// call it after FRKRuntimeStart, before screens are built. Pairs with FRKListScreen.
+- (void)useSettingsLook;
 @end
 
 CGSize FRKScreenSize(void);
@@ -58,6 +61,11 @@ UIFont *FRKBoldFont(CGFloat size);
 UIFont *FRKLightFont(CGFloat size);
 UIColor *FRKRGB(uint32_t hex);
 UILabel *FRKLabel(UIFont *font, UIColor *color, NSInteger lines);
+// The stock Settings focus: dark fill, white outline, soft white glow. NO clears it.
+void FRKStyleFocus(UIView *view, BOOL focused);
+// A shape layer for a glyph drawn in a 100x100 box, scaled (aspect fit, centered) into frame. The system
+// font has no usable symbol glyphs inside AppleTV.app, so draw them. Set fill/stroke on the result.
+CAShapeLayer *FRKGlyphLayer(CGRect frame, UIBezierPath *unitPath);
 
 #define FRKColorBG     ([FRKTheme shared].background)
 #define FRKColorCard   ([FRKTheme shared].card)

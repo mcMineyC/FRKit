@@ -66,6 +66,7 @@ SCENES=(
   "images|5||snap"
   "rows|1||snap"
   "menu|1||snap"
+  "list|1||snap"
   "keyboard|1||snap"
   "keyboard-secure|1||snap"
   "pin-verify|1||snap"
