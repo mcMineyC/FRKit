@@ -85,7 +85,7 @@ cd example && make                 # build the gallery; make install IP=... to t
 
 ## Documentation
 
-Start with [docs/README.md](docs/README.md). Topics: getting started, architecture, screens and callbacks, the components (one page each, with an example and screenshots), networking, storage, theming and images, and debugging.
+Start with [docs/README.md](docs/README.md). Working on the box, with tools and next to other sessions (for agents): [HANDOFF.md](HANDOFF.md). Topics: getting started, architecture, screens and callbacks, the components (one page each, with an example and screenshots), networking, storage, theming and images, and debugging.
 
 ## Status
 
