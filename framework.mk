@@ -22,7 +22,7 @@
 
 FRK_DIR     ?= $(patsubst %/,%,$(dir $(lastword $(MAKEFILE_LIST))))
 FRK_OBJDIR  ?= build/obj/frk
-FRK_MODULES := Core Debug Net Storage UI
+FRK_MODULES := Core Debug Media Net Storage UI
 FRK_SRCS    := $(foreach m,$(FRK_MODULES),$(wildcard $(FRK_DIR)/$(m)/*.m))
 FRK_OBJS    := $(patsubst $(FRK_DIR)/%.m,$(FRK_OBJDIR)/%.o,$(FRK_SRCS))
 FRK_HDRS    := $(wildcard $(FRK_DIR)/FRKit.h) $(foreach m,$(FRK_MODULES),$(wildcard $(FRK_DIR)/$(m)/*.h))

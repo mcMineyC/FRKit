@@ -19,7 +19,7 @@ SDK="${SDK:-$ROOT/vendor/sdk/iPhoneOS9.3.sdk}"
 FLAGS="-target armv7-apple-ios8.0 -isysroot $SDK -fobjc-arc -Os -Wall -Wno-unused-function \
 -Wno-deprecated-declarations -Wno-objc-property-no-attribute -I$ROOT -I$ROOT/example/src $FRK_CHECK_FLAGS"
 
-if [ $# -gt 0 ]; then FILES="$*"; else FILES=$(ls "$ROOT"/{Core,Debug,Net,Storage,UI}/*.m "$ROOT"/example/src/*.m); fi
+if [ $# -gt 0 ]; then FILES="$*"; else FILES=$(ls "$ROOT"/{Core,Debug,Media,Net,Storage,UI}/*.m "$ROOT"/example/src/*.m); fi
 
 errors=0; warned=0; checked=0
 for f in $FILES; do

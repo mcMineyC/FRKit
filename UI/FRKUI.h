@@ -28,4 +28,6 @@
 #import "UI/FRKSlider.h"
 #import "UI/FRKDialog.h"
 #import "UI/FRKPlayer.h"
+#import "UI/FRKNowPlaying.h"
+#import "UI/FRKNowBar.h"
 #import "UI/FRKAppliance.h"

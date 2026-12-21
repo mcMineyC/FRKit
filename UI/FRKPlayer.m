@@ -45,6 +45,9 @@ static __weak FRKPlayer *gFRKActivePlayer;      // target of the debug `vframe` 
 
 // ---- state ----
 - (double)frkDuration { return _duration; }
+- (void)setFrkDuration:(double)duration { _duration = duration; }
+- (BOOL)frkHasEnded { return _ended; }
+- (BOOL)frkHasFailed { return _failed; }
 - (BOOL)frkPaused { return _paused; }
 - (BOOL)frkStarted { return _started; }
 
@@ -68,7 +71,7 @@ static __weak FRKPlayer *gFRKActivePlayer;      // target of the debug `vframe` 
 
 - (NSString *)frkHintText {
     if (_frkHint) return _frkHint;
-    NSString *options = _frkOnOptions ? @"      ▼\uFE0E Options" : @"";
+    NSString *options = [self frkHasOptions] ? @"      ▼\uFE0E Options" : @"";
     return [NSString stringWithFormat:@"◀\uFE0E ▶\uFE0E Seek      Select: Pause%@      Menu: Stop", options];
 }
 
@@ -156,6 +159,7 @@ static __weak FRKPlayer *gFRKActivePlayer;      // target of the debug `vframe` 
         _resumeOnAppear = _started && !_paused && !_failed;
         _paused = YES;
         [_player pause];
+        if (_started) [self frkStateChanged];
     }
     [super frkDisappear:final];
 }
@@ -176,17 +180,27 @@ static __weak FRKPlayer *gFRKActivePlayer;      // target of the debug `vframe` 
     [self frkTeardown];
     _failed = NO; _ended = NO; _started = NO; _seeking = NO; _initialSeek = NO; _paused = NO;
     [self frkNotice:nil];
-    if (!_url) {
-        [self frkFail:[NSError errorWithDomain:@"FRKPlayer" code:1
-                                      userInfo:@{NSLocalizedDescriptionKey: @"No video address."}]];
-        return;
-    }
     [self frkBusy:YES];
     _state.text = @"Loading…";
     _overlayUntil = [NSDate timeIntervalSinceReferenceDate] + 1e9;
     if (_frkShowsControls) { _overlay.hidden = NO; _overlay.alpha = 1; [self frkUpdateOverlay]; }
 
-    _item = [AVPlayerItem playerItemWithURL:_url];
+    NSUInteger gen = _gen;
+    [self frkResolveURL:^(NSURL *url, NSError *error) {
+        if (gen != self->_gen || self->_stopped) return;
+        if (!url) {
+            [self frkFail:error ?: [NSError errorWithDomain:@"FRKPlayer" code:2
+                                                   userInfo:@{NSLocalizedDescriptionKey: @"No video address."}]];
+            return;
+        }
+        [self frkStartItem:url];
+    }];
+}
+
+- (void)frkResolveURL:(void (^)(NSURL *, NSError *))done { done(_url, nil); }
+
+- (void)frkStartItem:(NSURL *)url {
+    _item = [AVPlayerItem playerItemWithURL:url];
     [_item addObserver:self forKeyPath:@"status" options:0 context:kFRKPlayerCtx];
     _observing = YES;
     NSNotificationCenter *nc = [NSNotificationCenter defaultCenter];
@@ -203,6 +217,13 @@ static __weak FRKPlayer *gFRKActivePlayer;      // target of the debug `vframe` 
     }
 }
 
+- (void)frkReopenAt:(double)seconds {
+    _frkStartSeconds = MAX(0, seconds);
+    _resumeOnAppear = NO;
+    [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(frkCommitSeek) object:nil];
+    if (_layer) [self frkOpen];
+}
+
 - (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context {
     if (context != kFRKPlayerCtx) { [super observeValueForKeyPath:keyPath ofObject:object change:change context:context]; return; }
     dispatch_async(dispatch_get_main_queue(), ^{
@@ -216,7 +237,7 @@ static __weak FRKPlayer *gFRKActivePlayer;      // target of the debug `vframe` 
                 if (self->_stopped) return;
                 self->_paused = !self->_frkAutoPlay;
                 if (self->_frkAutoPlay) [self->_player play];
-                if (self->_frkOnReady) self->_frkOnReady(self, self->_duration);
+                [self frkReady];
                 [self frkShowControls:self->_paused ? 1e9 : self->_frkControlsTimeout];
             };
             if (self->_frkStartSeconds > 1) {
@@ -226,7 +247,7 @@ static __weak FRKPlayer *gFRKActivePlayer;      // target of the debug `vframe` 
                 }];
             } else go();
         } else if (self->_item.status == AVPlayerItemStatusFailed) {
-            [self frkFail:self->_item.error];
+            [self frkPlaybackFailed:self->_item.error];
         }
     });
 }
@@ -237,25 +258,44 @@ static __weak FRKPlayer *gFRKActivePlayer;      // target of the debug `vframe` 
 
 - (void)frkItemFailed:(NSNotification *)n {
     NSError *e = n.userInfo[AVPlayerItemFailedToPlayToEndTimeErrorKey];
-    dispatch_async(dispatch_get_main_queue(), ^{ [self frkFail:e]; });
+    id item = n.object;
+    dispatch_async(dispatch_get_main_queue(), ^{ if (item == self->_item) [self frkPlaybackFailed:e]; });
 }
 
 - (void)frkFinish {
     if (_stopped || _ended) return;
     _ended = YES;
-    if (_frkOnEnd) _frkOnEnd(self); else [self frkPop];
+    [self frkEnded];
 }
+
+// ---- hooks ----
+- (void)frkReady { if (_frkOnReady) _frkOnReady(self, _duration); }
+- (void)frkProgress:(double)position { if (_frkOnProgress) _frkOnProgress(self, position, _duration, _paused); }
+- (void)frkStateChanged { if (_frkOnStateChange) _frkOnStateChange(self); }
+- (void)frkEnded { if (_frkOnEnd) _frkOnEnd(self); else [self frkPop]; }
+- (void)frkPlaybackFailed:(NSError *)error { [self frkFail:error]; }
+- (void)frkWillStop:(double)position {}
+- (BOOL)frkHasOptions { return _frkOnOptions != nil; }
+- (void)frkShowOptions { if (_frkOnOptions) _frkOnOptions(self); }
 
 - (void)frkFail:(NSError *)error {
     if (_stopped || _failed) return;
     FRKLog(@"player error: %@", error);
+    if (_frkOnError) { [self frkStopForFailure]; _frkOnError(self, error); }
+    else [self frkFailWithMessage:[NSString stringWithFormat:@"Playback failed.\n%@", error.localizedDescription ?: @""]];
+}
+
+- (void)frkFailWithMessage:(NSString *)message {
+    if (_stopped || _failed) return;
+    [self frkStopForFailure];
+    [self frkNotice:[NSString stringWithFormat:@"%@\n\nPress Menu to go back.", message ?: @"Playback failed."]];
+}
+
+- (void)frkStopForFailure {
     _failed = YES;
     [self frkBusy:NO];
     [self frkTeardown];
     _overlay.hidden = YES;
-    if (_frkOnError) _frkOnError(self, error);
-    else [self frkNotice:[NSString stringWithFormat:@"Playback failed.\n%@\n\nPress Menu to go back.",
-                          error.localizedDescription ?: @""]];
 }
 
 - (void)frkTeardown {
@@ -272,6 +312,7 @@ static __weak FRKPlayer *gFRKActivePlayer;      // target of the debug `vframe` 
 - (void)frkShutdown {
     if (_stopped) return;
     double pos = [self frkPosition];
+    [self frkWillStop:pos];
     _stopped = YES;
     if (gFRKActivePlayer == self) gFRKActivePlayer = nil;
     [_tick invalidate]; _tick = nil;
@@ -311,7 +352,7 @@ static __weak FRKPlayer *gFRKActivePlayer;      // target of the debug `vframe` 
     } else if (_started) {
         [self frkBusy:NO];
     }
-    if (_started && _frkOnProgress) _frkOnProgress(self, [self frkPosition], _duration, _paused);
+    if (_started) [self frkProgress:[self frkPosition]];
     if (!_overlay.hidden) [self frkUpdateOverlay];
     if (now > _overlayUntil && playing && !_seeking && !_overlay.hidden) {
         [UIView animateWithDuration:0.3 animations:^{ self->_overlay.alpha = 0; }
@@ -347,6 +388,7 @@ static __weak FRKPlayer *gFRKActivePlayer;      // target of the debug `vframe` 
     if (!_player || !_started || _ended) return;
     _paused = !_paused;
     if (_paused) [_player pause]; else [_player play];
+    [self frkStateChanged];
     [self frkShowControls:_paused ? 1e9 : 3];
 }
 
@@ -385,6 +427,7 @@ static __weak FRKPlayer *gFRKActivePlayer;      // target of the debug `vframe` 
             if (fabs(self->_seekTarget - target) > 0.01) return;   // a newer seek is pending
             self->_seeking = NO;
             if (!self->_paused) [self->_player play];
+            [self frkStateChanged];
             [self frkShowControls:3];
         });
     }];
@@ -404,7 +447,7 @@ static __weak FRKPlayer *gFRKActivePlayer;      // target of the debug `vframe` 
         case FRKKeyRight: case FRKKeyFwd: [self frkSeek:_frkSeekStep repeat:isRepeat]; return YES;
         case FRKKeyUp: [self frkShowControls:_frkControlsTimeout]; return YES;
         case FRKKeyDown: case FRKKeySelectHold:
-            if (_frkOnOptions) { if (_started) _frkOnOptions(self); }
+            if ([self frkHasOptions]) { if (_started) [self frkShowOptions]; }
             else [self frkShowControls:_frkControlsTimeout];
             return YES;
         default: return NO;                                  // Menu: stop
