@@ -3,15 +3,16 @@
 //
 // Give it a URL (a file, progressive MP4, or HLS playlist) and it plays it. Set frkShowsControls
 // to NO to hide every on-screen control; the remote still works (Select/Play-Pause pauses, Left/Right
-// seeks, Menu stops). Generic on purpose: no server API, no accounts. JellyfinTV's JFPlayer keeps its
-// own server logic (PlaybackInfo, transcode fallback, progress reports) and can be rebased on this.
+// seeks, Menu stops). Generic on purpose: no server API, no accounts.
+//
+// For a server-backed player, subclass it (JellyfinTV's JFPlayer does): override -frkResolveURL: to fetch the
+// stream address when the player opens, -frkPlaybackFailed: to retry another way, and the report hooks
+// (-frkReady, -frkProgress:, -frkStateChanged, -frkWillStop:) to tell the server what is playing.
 
 #import "UI/FRKScreen.h"
 #import <AVFoundation/AVFoundation.h>
 #import <CoreMedia/CoreMedia.h>
 #import <CoreVideo/CoreVideo.h>
-
-NSString *FRKClockString(double seconds);          // 83 -> "1:23", 3725 -> "1:02:05"
 
 @interface FRKPlayer : FRKScreen
 - (instancetype)initWithURL:(NSURL *)url title:(NSString *)title subtitle:(NSString *)subtitle;
@@ -30,9 +31,10 @@ NSString *FRKClockString(double seconds);          // 83 -> "1:23", 3725 -> "1:0
 
 // ---- state ----------------------------------------------------------------------
 @property (nonatomic, readonly) double frkPosition;        // seconds (the seek target while seeking)
-@property (nonatomic, readonly) double frkDuration;        // 0 until known
+@property (nonatomic) double frkDuration;                  // set it if known in advance; the stream's own replaces it when ready
 @property (nonatomic, readonly) BOOL frkPaused;
 @property (nonatomic, readonly) BOOL frkStarted;           // ready and playing has begun
+@property (nonatomic, readonly) BOOL frkHasEnded, frkHasFailed;
 
 // ---- callbacks ------------------------------------------------------------------
 @property (nonatomic, copy) void (^frkOnReady)(FRKPlayer *player, double duration);
@@ -41,6 +43,7 @@ NSString *FRKClockString(double seconds);          // 83 -> "1:23", 3725 -> "1:0
 @property (nonatomic, copy) void (^frkOnError)(FRKPlayer *player, NSError *error);  // default: show a notice
 @property (nonatomic, copy) void (^frkOnStop)(FRKPlayer *player, double position);  // popped
 @property (nonatomic, copy) void (^frkOnOptions)(FRKPlayer *player);      // Down / Select-hold; default: show controls
+@property (nonatomic, copy) void (^frkOnStateChange)(FRKPlayer *player);  // pause, resume, seek landed
 
 // ---- control --------------------------------------------------------------------
 - (void)frkPlay;
@@ -50,4 +53,21 @@ NSString *FRKClockString(double seconds);          // 83 -> "1:23", 3725 -> "1:0
 - (void)frkSeekBy:(double)delta;
 - (void)frkShowControls:(NSTimeInterval)seconds;           // no-op when frkShowsControls is NO
 - (void)frkLoadURL:(NSURL *)url title:(NSString *)title subtitle:(NSString *)subtitle startSeconds:(double)start;
+- (void)frkReopenAt:(double)seconds;                       // tear down and open again (resolving the URL again)
+- (void)frkFinish;                                         // as if the end was reached: -frkEnded runs
+- (void)frkFail:(NSError *)error;                          // stop, then frkOnError or a notice
+- (void)frkFailWithMessage:(NSString *)message;            // stop and show "message / Press Menu to go back."
+
+// ---- subclass hooks (the defaults call the blocks above) ---------------------------
+// Find the stream address when the player opens (and on frkReopenAt:). Default: the URL given at init.
+// Call done on the main queue; a nil URL with an error fails the player.
+- (void)frkResolveURL:(void (^)(NSURL *url, NSError *error))done;
+- (void)frkReady;                                          // started playing (after the jump to frkStartSeconds)
+- (void)frkProgress:(double)position;                      // about twice a second while started
+- (void)frkStateChanged;                                   // paused, resumed, a seek landed, or covered by a screen
+- (void)frkEnded;                                          // frkOnEnd, else pop
+- (void)frkPlaybackFailed:(NSError *)error;                // the stream failed; default -frkFail:
+- (void)frkWillStop:(double)position;                      // popped (or torn down), before the player goes away
+- (BOOL)frkHasOptions;                                     // frkOnOptions is set: Down / Select-hold open options
+- (void)frkShowOptions;
 @end

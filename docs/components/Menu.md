@@ -1,7 +1,8 @@
 # FRKMenu
 
-An option list screen for settings and pickers: a title, rows with live values, and a footer. Built on
-`FRKRows`. Up/Down move, Select runs the row's action, Menu goes back.
+An option list screen for settings and pickers: a title, rows with live values, and a footer. It is an
+[FRKBaseListScreen](List.md) subclass with compact rows (`FRKRows`), and `FRKMenuItem` is an `FRKListItem`.
+Up/Down move, Select runs the row's action, Menu goes back.
 
 `#import "UI/FRKMenu.h"` (or `FRKit.h`). Gallery scene: `menu`.
 

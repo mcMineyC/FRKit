@@ -1,5 +1,9 @@
-// FRKList and FRKListScreen: the sectioned list and page layout of the stock Settings screens.
-// See docs/components/List.md. Use with +[FRKTheme settingsTheme] for the full stock look.
+// FRKList: the list widget every list in FRKit is built on. See docs/components/List.md.
+//
+// A vertical list of FRKListItem rows (titles, values, section headers, notes, chevrons) with the theme's
+// focus and scrolling. Its metrics are properties, so one widget covers every look: the defaults are the
+// stock Settings metrics; FRKRows is a subclass with the compact metrics of FRKMenu and the media lists.
+// It does not handle keys: a screen moves it (FRKBaseListScreen and its subclasses do).
 
 #import "UI/FRKScreen.h"
 
@@ -8,32 +12,31 @@
 @property (nonatomic) BOOL header;              // section caption, never focused
 @property (nonatomic) BOOL inert;               // shown dimmed, never focused
 @property (nonatomic) BOOL chevron;             // opens another screen: ">" on the right, like the stock rows
+@property (nonatomic, strong) id object;        // anything: the model object behind the row
 @property (nonatomic, copy) void (^action)(void);
-+ (FRKListItem *)header:(NSString *)title value:(NSString *)value;
-+ (FRKListItem *)note:(NSString *)title;
-+ (FRKListItem *)key:(NSString *)key title:(NSString *)title value:(NSString *)value action:(void (^)(void))action;
-- (FRKListItem *)withChevron;
++ (instancetype)header:(NSString *)title value:(NSString *)value;
++ (instancetype)note:(NSString *)title;
++ (instancetype)key:(NSString *)key title:(NSString *)title value:(NSString *)value action:(void (^)(void))action;
+- (instancetype)withChevron;
+- (BOOL)focusable;                              // not a header and not inert
 @end
 
 @interface FRKList : UIView
+// ---- style (set before frkItems; the defaults are the stock Settings metrics) ----
+@property (nonatomic) CGFloat frkRowHeight;             // 53
+@property (nonatomic) CGFloat frkHeaderHeight;          // 50
+@property (nonatomic) CGFloat frkTextInset;             // 31: title from the left, value from the right
+@property (nonatomic) CGFloat frkPadding;               // 10: space above the first and below the last row
+@property (nonatomic) CGFloat frkValueWidth;            // 0.5: widest a value may be, as a fraction of the width
+@property (nonatomic, strong) UIFont *frkTitleFont, *frkValueFont;     // 25 and 19 pt
+@property (nonatomic) UIEdgeInsets frkHighlightInsets;  // focus highlight inside the row rect: {-1.5, 4, -1.5, 4}
+
+// ---- content and focus ----
 @property (nonatomic, copy) NSArray *frkItems;  // array of FRKListItem; keeps focus on the same key across updates
+@property (nonatomic) NSInteger frkIndex;       // index of the focused item in frkItems (-1 = none)
 @property (nonatomic, readonly) FRKListItem *frkFocusedItem;
-- (void)frkMove:(NSInteger)delta;               // +1 / -1; skips headers and notes, stops at the ends
+@property (nonatomic, copy) void (^frkOnFocus)(FRKList *list, FRKListItem *item);  // after a move or a focus change
+- (BOOL)frkMove:(NSInteger)delta;               // +1 / -1; skips headers and notes, stops at the ends. NO = didn't move
 - (void)frkFocusKey:(NSString *)key;
-@end
-
-// An icon tile on the left, the title over a list on the right. Give it a block, or subclass and override
-// -frkItems. The rows are rebuilt on every appear, after each selection, and by -frkReload.
-@interface FRKListScreen : FRKScreen
-- (instancetype)initWithTitle:(NSString *)title;
-+ (instancetype)listWithTitle:(NSString *)title items:(NSArray *(^)(void))items;
-@property (nonatomic, copy) NSString *frkTitle;
-@property (nonatomic, copy) NSArray *(^frkItemsBlock)(void);    // array of FRKListItem
-@property (nonatomic, copy) void (^frkOnBuildTile)(UIView *tile);   // draw the icon into the tile
-@property (nonatomic, readonly) FRKList *frkList;               // nil until built
-- (void)frkReload;
-
-// Subclass hooks; the defaults call the blocks above.
-- (NSArray *)frkItems;
-- (void)frkBuildTile:(UIView *)tile;
+- (void)frkFocusIndex:(NSInteger)index animated:(BOOL)animated;
 @end
