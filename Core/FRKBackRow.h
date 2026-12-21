@@ -2,7 +2,7 @@
 //
 // On this firmware every BackRow class lives inside /Applications/AppleTV.app/AppleTV
 // and none of them are exported, so nothing here can be linked against directly.
-// Signatures are taken from the runtime dumps in vendor/AppleTV-ExportPatch.
+// Signatures are taken from the runtime dumps in https://github.com/NSSpiral/AppleTV-ExportPatch.
 //
 // Two rules follow from that:
 //  1. Classes we SUBCLASS are declared with FRK_STUB. At link time they resolve to

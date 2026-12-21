@@ -1,22 +1,21 @@
 # Documentation images
 
 The screenshots in `docs/components/` are taken on a real Apple TV 3, not mocked up. They are produced by
-`framework/tools/capture-docs.sh`, which drives the example appliance (`framework/example/`) over SSH through
+`tools/capture-docs.sh`, which drives the example appliance (`example/`) over SSH through
 the debug channel.
 
 ```sh
-cd framework/example && make install IP=<apple tv address>      # once
-framework/tools/capture-docs.sh <apple tv address>                # all images
-framework/tools/capture-docs.sh <apple tv address> menu grid      # only these
-framework/tools/capture-docs.sh <apple tv address> --video <url>  # stream for the player images
+(cd example && make install IP=<apple tv address>)     # once
+tools/capture-docs.sh <apple tv address>                # all images
+tools/capture-docs.sh <apple tv address> menu grid      # only these
+tools/capture-docs.sh <apple tv address> --video <url>  # stream for the player images
 ```
 
-Each image is the gallery scene of the same name (see `framework/example/src/Scenes.m`), so a screenshot and the
+Each image is the gallery scene of the same name (see `example/src/Scenes.m`), so a screenshot and the
 code that produced it are one search apart. The script needs macOS `sips` to convert the JPEG that the debug
 channel produces into a PNG; without it the JPEGs are kept.
 
-**Status: the images have not been taken yet.** They need the Apple TV, so the doc pages link to files that
-don't exist until the script has run.
+Rerun the script after changing a component or its scene, and commit the new images with the change.
 
 | Image | Scene | Shows |
 |---|---|---|

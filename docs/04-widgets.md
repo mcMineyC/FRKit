@@ -25,8 +25,8 @@ header, e.g. `#import "UI/FRKGrid.h"`.
 
 ## The gallery
 
-`framework/example/` is an appliance that shows every component. Its menu lists the components; under each is
-one scene per feature (`framework/example/src/Scenes.m`). The same scenes produce the screenshots. Run one
+`example/` is an appliance that shows every component. Its menu lists the components; under each is
+one scene per feature (`example/src/Scenes.m`). The same scenes produce the screenshots. Run one
 directly from the Mac with the debug channel: `scene <id>` (see [08-debugging.md](08-debugging.md)).
 
 ## Which one do I use?

@@ -1,15 +1,11 @@
 #!/bin/sh
 # Fetch the iOS 9.3 SDK from theos/sdks and patch it so the current Xcode linker
-# accepts it for armv7 (iOS 8) builds. Result: vendor/sdk/iPhoneOS9.3.sdk
-#   tools/setup-sdk.sh [dest-dir]       (default: vendor/sdk)
+# accepts it for armv7 (iOS 8) builds. Result: <dest-dir>/iPhoneOS9.3.sdk
+#   tools/setup-sdk.sh [dest-dir]       (default: FRKit's vendor/sdk)
 set -e
-# Find the repo root (the directory holding framework/framework.mk) whether this copy lives in
-# tools/ or framework/tools/.
-ROOT="$(cd "$(dirname "$0")" && pwd)"
-while [ "$ROOT" != "/" ] && [ ! -f "$ROOT/framework/framework.mk" ]; do ROOT="$(dirname "$ROOT")"; done
-[ -f "$ROOT/framework/framework.mk" ] || { echo "run this from inside the JellyfinTV repository" >&2; exit 1; }
-cd "$ROOT"
-DEST="${1:-vendor/sdk}"
+# Default destination: FRKit's own vendor/sdk, which framework.mk calls FRK_SDK.
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+DEST="${1:-$ROOT/vendor/sdk}"
 SDK=iPhoneOS9.3.sdk
 if [ -d "$DEST/$SDK" ]; then echo "$DEST/$SDK already exists"; exit 0; fi
 

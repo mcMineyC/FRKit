@@ -30,7 +30,8 @@ Everything derives from `appName` unless set explicitly:
 | `imageCacheName` | `<appName>Images` |
 | `maxBootFailures` | 3 |
 
-JellyfinTV sets `debugPrefix = @"jf"` so `tools/drive.sh` and `tools/redeploy.sh` keep working.
+Set `debugPrefix` only if you need other file names (JellyfinTV uses `@"jf"` for its older scripts);
+`tools/drive.sh` then needs `FRK_DEBUG_PREFIX` set to the same value.
 
 ## Appliance entry
 

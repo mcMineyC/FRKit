@@ -1,16 +1,16 @@
 #!/bin/bash
 # Take the documentation screenshots on a real Apple TV.
 #
-#   framework/tools/capture-docs.sh <apple-tv-ip> [--video URL] [--local-images] [name ...]
+#   tools/capture-docs.sh <apple-tv-ip> [--video URL] [--local-images] [name ...]
 #
-# Needs the example appliance installed (cd framework/example && make install IP=<ip>), the box
+# Needs the example appliance installed (cd example && make install IP=<ip>), the box
 # reachable over SSH, and macOS `sips` (to turn the debug channel's JPEG into a PNG; without it the
 # JPEGs are kept). With names, only those images are taken; without, all of them.
 #
 # How it works: the example registers a `scene <id>` debug command that pushes one gallery scene.
 # This script enables the debug channel (restarting the Apple TV UI once), then for each image runs
 #   scene <id>, wait, [key presses...], snap, key 1 (Menu: back)
-# over the SSH command channel and downloads the screenshot to framework/docs/images/<name>.png.
+# over the SSH command channel and downloads the screenshot to docs/images/<name>.png.
 # The hardware video layer is not part of a screenshot, so the "no controls" player image uses the
 # `vframe` command (a decoded video frame) instead.
 #
@@ -132,7 +132,7 @@ if [ $LOCAL -eq 1 ]; then atv "touch $C/ExampleTV-local-images"; else atv "rm -f
 atv ": > $LOG; touch $C/${PREFIX}debug; killall AppleTV" || { echo "could not reach $IP over SSH" >&2; exit 1; }
 n=0
 until atv "grep -q 'debug channel' $LOG" 2>/dev/null || [ $n -ge 30 ]; do n=$((n + 1)); sleep 4; done
-[ $n -lt 30 ] || { echo "the example did not start: is it installed? (cd framework/example && make install IP=$IP)" >&2; exit 1; }
+[ $n -lt 30 ] || { echo "the example did not start: is it installed? (cd $DIR/../example && make install IP=$IP)" >&2; exit 1; }
 sleep 8                            # let the UI settle on the main menu
 
 taken=0

@@ -5,7 +5,7 @@ events into `FRKKey` callbacks, and provides overlays (spinner, notice, toast). 
 blocks, or subclass and override the `frk*` hooks.
 
 `#import "UI/FRKScreen.h"` (or `FRKit.h`). Gallery scenes: `screen-busy`, `screen-notice`, `screen-keys`
-(`framework/example/src/Scenes.m`).
+(`example/src/Scenes.m`).
 
 ## Screenshots
 

@@ -1,5 +1,5 @@
 // The FRKit gallery appliance: an "Example" icon in the main menu that opens a menu of every component
-// and, under each, one scene per feature (see Scenes.m). Build from framework/example with `make`.
+// and, under each, one scene per feature (see Scenes.m). Build from example/ with `make`.
 // `tools/capture-docs.sh` drives it over SSH to take the screenshots used in docs/images/.
 
 #import "Gallery.h"

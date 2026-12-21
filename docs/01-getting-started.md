@@ -1,14 +1,81 @@
 # 01 Getting started
 
-## Build
+## Add FRKit to your app
 
-Add the toolkit to your appliance Makefile after defining `SDK`, `CFLAGS` and `OBJS`:
+Use a git submodule, so each app pins the FRKit version it was tested with:
+
+```sh
+git submodule add https://github.com/mcMineyC/FRKit.git FRKit
+git commit -m "Add FRKit"
+```
+
+People who clone your app need the submodule too:
+
+```sh
+git clone --recursive <your app>                 # or, in an existing clone:
+git submodule update --init FRKit
+```
+
+To move to a newer FRKit, update the submodule and commit the new pointer:
+
+```sh
+git -C FRKit pull origin main      # or check out a tag
+git add FRKit && git commit -m "Update FRKit"
+```
+
+Any other location works too (a sibling checkout, a vendored copy): the Makefiles find FRKit from
+the path you include them by.
+
+## Build: appliance.mk (recommended)
+
+`appliance.mk` is the whole build. A Makefile can be two lines:
 
 ```make
-FRK_DIR  := framework
-include $(FRK_DIR)/framework.mk
-CFLAGS   += $(FRK_CFLAGS)      # -I$(FRK_DIR)
-OBJS     += $(FRK_OBJS)        # every framework/*/*.m, built into build/obj/frk/
+NAME := MyApp
+include FRKit/appliance.mk
+```
+
+It builds every `src/*.m` together with the toolkit into `build/MyApp.frappliance`, copies
+`Info.plist` and the contents of `Resources/` into it, and signs it with `ldid`.
+
+| Target | Does |
+|---|---|
+| `make` | build the bundle |
+| `make sdk` | fetch and patch the iOS 9.3 SDK into `FRKit/vendor/sdk` (once per checkout) |
+| `make install IP=<ip>` | copy it to the Apple TV, install `Resources/AppIcon.png` as the main-menu icon, restart the UI |
+| `make log IP=<ip>` | follow `/var/mobile/Library/Logs/<NAME>.log` |
+| `make uninstall IP=<ip>` | remove it and restart the UI |
+| `make clean` | delete `build/` |
+
+Optional variables, set before the include:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `KEY` | `com.apple.frontrow.appliance.<name>` | bundle identifier and main-menu key; must match `CFBundleIdentifier` |
+| `SRC_DIR` | `src` | your sources; also on the include path |
+| `SRCS` | `$(SRC_DIR)/*.m` | the source list |
+| `INFO_PLIST` | `Info.plist` | |
+| `RESOURCES` | `Resources` | copied into the bundle |
+| `SDK` | `FRKit/vendor/sdk/iPhoneOS9.3.sdk` | point it at an SDK you already have |
+| `APP_CFLAGS`, `APP_LDFLAGS` | empty | extra compiler and linker flags |
+
+Use the same string for `NAME` and `FRKConfig`'s `appName`: `make log` and the boot-guard reset in
+`make install` derive their file names from it.
+
+Your own targets go after the include; `all` stays the default. `example/Makefile` adds an icon
+rule this way.
+
+The SSH login is `root` with password `alpine` (Blackb0x default). Set `ATV_PASSWORD` to change it.
+
+## Build: framework.mk (keep your own Makefile)
+
+If you already have a Makefile, include only the toolkit's rules, after defining `SDK` and `CFLAGS`:
+
+```make
+include FRKit/framework.mk
+CFLAGS   += $(FRK_CFLAGS)      # -IFRKit
+OBJS     += $(FRK_OBJS)        # every FRKit/{Core,Debug,Net,Storage,UI}/*.m, built into build/obj/frk/
+LDFLAGS  += $(FRK_LDFLAGS)     # Foundation, UIKit, QuartzCore, CoreGraphics, AVFoundation, CoreMedia, CoreVideo
 ```
 
 Make your own objects depend on `$(FRK_HDRS)` so header edits rebuild them:
@@ -19,17 +86,19 @@ build/obj/%.o: src/%.m $(FRK_HDRS) | $(SDK)
 ```
 
 `framework.mk` only adds a pattern rule for the toolkit objects; it does not touch your default
-target. `FRK_LDFLAGS` lists the system frameworks the toolkit needs (Foundation, UIKit,
-QuartzCore, CoreGraphics); add them to your link line (JellyfinTV's Makefile already links them).
+target. It also defines `FRK_SDK` and `FRK_TARGET` (`armv7-apple-ios8.0`) if you want them.
+The tools work from any app: `sh FRKit/tools/install.sh <ip> build/MyApp.frappliance`.
 
 The toolkit is compiled into your bundle (appliances are single `-bundle` binaries). It is
-built with ARC, like the app.
+built with ARC, like the app. Link without `-fobjc-arc`: the driver would otherwise ask for
+libarclite, which iOS 8 doesn't need.
 
 ## Info.plist
 
 Point `NSPrincipalClass` at your `FRKAppliance` subclass. The remaining keys are the usual
 BackRow appliance keys (`FRApplianceName`, `FRApplianceDataSourceType`, `FRRemoteAppliance`, ...);
-copy them from `framework/example/Info.plist`.
+copy `example/Info.plist` and change the names, `CFBundleExecutable` (= `NAME`) and
+`CFBundleIdentifier` (= `KEY`).
 
 ## Minimal appliance
 
@@ -63,4 +132,31 @@ static void MyAppInit(void) {
 `FRKRuntimeStart` must run from a constructor in the bundle so the toolkit classes are
 reparented onto BackRow before AppleTV.app uses them. See [02-architecture.md](02-architecture.md).
 
-The complete version is `framework/example/`.
+The complete version is `example/`.
+
+## Checking your code without a device
+
+```sh
+FRK_CHECK_FLAGS=-Isrc bash FRKit/tools/check-compile.sh src/*.m
+```
+
+runs clang with the build flags and `-fsyntax-only`: no linker, no `ldid`, no Apple TV.
+
+## CI (GitHub Actions)
+
+Check out the submodule, cache the SDK, then build:
+
+```yaml
+- uses: actions/checkout@v4
+  with:
+    submodules: true
+- uses: actions/cache@v4
+  with:
+    path: FRKit/vendor/sdk
+    key: sdk-${{ hashFiles('FRKit/tools/setup-sdk.sh') }}
+- run: make sdk
+- run: brew install ldid
+- run: make
+```
+
+`make sdk` exits early when the SDK is already there, so it is safe after a cache hit.

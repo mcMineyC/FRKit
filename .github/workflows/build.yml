@@ -1,0 +1,31 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache the iOS SDK
+        uses: actions/cache@v4
+        with:
+          path: vendor/sdk
+          key: sdk-${{ hashFiles('tools/setup-sdk.sh') }}
+
+      - name: Fetch and patch the iOS SDK
+        run: tools/setup-sdk.sh
+
+      - name: Install ldid
+        run: brew install ldid
+
+      - name: Compile check (toolkit and example)
+        run: bash tools/check-compile.sh
+
+      - name: Build the example appliance
+        run: make -C example

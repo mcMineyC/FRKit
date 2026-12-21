@@ -47,7 +47,7 @@ static void MyAppInit(void) {
 | Root screen | `makeRootScreen` (a block) or `rootScreenClass`; pushed full screen when the entry is selected |
 | Only one copy | with `rootScreenClass`, selecting the icon while an instance is already on the stack doesn't push another |
 | Top shelf | `topShelfImageName` names a PNG in the bundle shown above the menu while the icon is highlighted |
-| Icon | `AppIcon.png` in the bundle; `tools/install.sh` (and the example Makefile) copy it where the main menu reads it |
+| Icon | `AppIcon.png` in the bundle; `tools/install.sh` (`make install` with `appliance.mk`) copies it where the main menu reads it |
 | Ordering | `preferredOrder` |
 | Strings | `stringsFileName` for a localised strings file |
 | Boot safety | the appliance returns nil if `FRKRuntimeStart` didn't succeed, so a crash loop leaves the Apple TV UI alone (see `02-architecture.md`) |

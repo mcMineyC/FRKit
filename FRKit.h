@@ -1,5 +1,5 @@
 // FRKit: reusable toolkit for Apple TV 3 (iOS 8.4.x, BackRow) appliances.
-// Add framework/framework.mk to your Makefile and #import "FRKit.h". See docs/README.md.
+// Include appliance.mk (or framework.mk) from your Makefile and #import "FRKit.h". See docs/README.md.
 
 #import "Core/FRKCore.h"
 #import "UI/FRKUI.h"

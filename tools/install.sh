@@ -1,36 +1,32 @@
 #!/bin/sh
-# Copy the appliance to the Apple TV and restart its UI.
-#   tools/install.sh <ip> [dir]   dir holds JellyfinTV.frappliance (default: build/,
-#                                 or e.g. where a downloaded release was unpacked)
+# Copy an appliance bundle to the Apple TV, install its main-menu icon and restart the UI.
+#   tools/install.sh <ip> <path/to/Name.frappliance> [key]
+# key is the bundle identifier (default com.apple.frontrow.appliance.<name>, lowercased).
+# The bundle's AppIcon.png, if any, becomes the main-menu icon. The boot-guard file
+# Caches/<Name>.boot is cleared, so FRKConfig's appName should equal the bundle name.
 set -e
-IP="$1"; [ -n "$IP" ] || { echo "usage: $0 <ip> [dir containing JellyfinTV.frappliance]" >&2; exit 1; }
-SRC=""
-if [ -n "$2" ]; then SRC="$(cd "$2" && pwd)"; fi
-# Find the repo root (the directory holding framework/framework.mk) whether this copy lives in
-# tools/ or framework/tools/.
-ROOT="$(cd "$(dirname "$0")" && pwd)"
-while [ "$ROOT" != "/" ] && [ ! -f "$ROOT/framework/framework.mk" ]; do ROOT="$(dirname "$ROOT")"; done
-[ -f "$ROOT/framework/framework.mk" ] || { echo "run this from inside the JellyfinTV repository" >&2; exit 1; }
-cd "$ROOT"
-SRC="${SRC:-build}"
-NAME=JellyfinTV
-[ -d "$SRC/$NAME.frappliance" ] || { echo "no $NAME.frappliance in $SRC" >&2; exit 1; }
-KEY=com.apple.frontrow.appliance.jellyfintv
+IP="$1"; BUNDLE="$2"
+[ -n "$IP" ] && [ -n "$BUNDLE" ] || { echo "usage: $0 <ip> <path/to/Name.frappliance> [key]" >&2; exit 1; }
+[ -d "$BUNDLE" ] || { echo "no bundle at $BUNDLE" >&2; exit 1; }
+DIR="$(cd "$(dirname "$0")" && pwd)"
+SRC="$(cd "$(dirname "$BUNDLE")" && pwd)"
+B="$(basename "$BUNDLE")"
+NAME="${B%.frappliance}"
+KEY="${3:-com.apple.frontrow.appliance.$(echo "$NAME" | tr '[:upper:]' '[:lower:]')}"
 DEST=/Applications/AppleTV.app/Appliances
-COPYFILE_DISABLE=1 tar -C "$SRC" -cf - $NAME.frappliance | tools/atv.sh "$IP" "
+COPYFILE_DISABLE=1 tar -C "$SRC" -cf - "$B" | sh "$DIR/atv.sh" "$IP" "
   set -e
-  mkdir -p $DEST && rm -rf $DEST/$NAME.frappliance && tar -C $DEST -xf - 
-  chown -R root:wheel $DEST/$NAME.frappliance
-  B=$DEST/$NAME.frappliance
-  if [ -f \$B/AppIcon.png ]; then
-    cp \$B/AppIcon.png /Applications/AppleTV.app/$KEY@720p.png
-    cp \$B/AppIcon.png /Applications/AppleTV.app/$KEY@1080p.png
+  mkdir -p $DEST && rm -rf $DEST/$B && tar -C $DEST -xf -
+  chown -R root:wheel $DEST/$B
+  if [ -f $DEST/$B/AppIcon.png ]; then
+    cp $DEST/$B/AppIcon.png /Applications/AppleTV.app/$KEY@720p.png
+    cp $DEST/$B/AppIcon.png /Applications/AppleTV.app/$KEY@1080p.png
     mkdir -p /var/mobile/Library/Caches/AppleTV/MainMenu
-    cp \$B/AppIcon.png /var/mobile/Library/Caches/AppleTV/MainMenu/$KEY@720.png
-    cp \$B/AppIcon.png /var/mobile/Library/Caches/AppleTV/MainMenu/$KEY@1080.png
+    cp $DEST/$B/AppIcon.png /var/mobile/Library/Caches/AppleTV/MainMenu/$KEY@720.png
+    cp $DEST/$B/AppIcon.png /var/mobile/Library/Caches/AppleTV/MainMenu/$KEY@1080.png
     chown -R mobile:mobile /var/mobile/Library/Caches/AppleTV/MainMenu
   fi
-  rm -f /var/mobile/Library/Caches/JellyfinTV.boot
+  rm -f /var/mobile/Library/Caches/$NAME.boot
   killall AppleTV 2>/dev/null || true
   echo installed
 "

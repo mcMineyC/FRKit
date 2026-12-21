@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Print drive.sh commands that type TEXT on JFKeyboard's lowercase page
-(cursor starts on 'q') and finish with Play/Pause (Done)."""
+"""Print debug-channel key commands that type TEXT on FRKKeyboard's lowercase page
+(cursor starts on 'q') and finish with Play/Pause (Done).
+Pass each printed line to tools/drive.sh as one argument, or write them into the <prefix>cmd file."""
 import sys
 ROWS = ["1234567890", "qwertyuiop", "asdfghjkl-", "zxcvbnm.:/"]
 UP, DOWN, SELECT, LEFT, RIGHT, PLAY = 3, 4, 5, 6, 7, 10

@@ -67,4 +67,4 @@ p.frkOnStop = ^(FRKPlayer *player, double position) { /* popped: remember where 
 - Seeking needs a known duration, so it is ignored for streams that don't report one.
 - The gallery plays a sample HLS stream. If it is unreachable, the player shows its error notice. To use your
   own, write a URL to `/var/mobile/Library/Caches/ExampleTV-video-url` on the Apple TV, or run
-  `framework/tools/capture-docs.sh <ip> --video <url>`.
+  `tools/capture-docs.sh <ip> --video <url>`.
