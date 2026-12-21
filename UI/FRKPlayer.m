@@ -7,12 +7,6 @@
 static void *kFRKPlayerCtx = &kFRKPlayerCtx;
 static __weak FRKPlayer *gFRKActivePlayer;      // target of the debug `vframe` command
 
-NSString *FRKClockString(double seconds) {
-    if (!isfinite(seconds) || seconds < 0) seconds = 0;
-    long t = (long)seconds, h = t / 3600, m = (t % 3600) / 60, s = t % 60;
-    return h ? [NSString stringWithFormat:@"%ld:%02ld:%02ld", h, m, s] : [NSString stringWithFormat:@"%ld:%02ld", m, s];
-}
-
 @implementation FRKPlayer {
     NSURL *_url;
     AVPlayer *_player;

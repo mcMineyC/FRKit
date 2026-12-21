@@ -41,6 +41,11 @@ BOOL FRKReparent(void *clsSym, void *metaSym, const char *name, const char *supe
     extern void *frk_m_##cls __asm("_OBJC_METACLASS_$_" #cls); \
     FRKReparent(&frk_c_##cls, &frk_m_##cls, #cls, #sup); })
 
+// ---- formatting --------------------------------------------------------------
+NSString *FRKString(id value);                  // nil-safe: strings as they are, numbers' stringValue, anything else @""
+NSString *FRKClockString(double seconds);       // 83 -> "1:23", 3725 -> "1:02:05"
+NSString *FRKDurationString(double seconds);    // rounded to minutes: 300 -> "5m", 6720 -> "1h 52m"; never under "1m"
+
 // ---- theme & metrics ---------------------------------------------------------
 // All layout is authored for a 1280x720 canvas and scaled to the real interface.
 //

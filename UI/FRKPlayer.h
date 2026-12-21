@@ -11,8 +11,6 @@
 #import <CoreMedia/CoreMedia.h>
 #import <CoreVideo/CoreVideo.h>
 
-NSString *FRKClockString(double seconds);          // 83 -> "1:23", 3725 -> "1:02:05"
-
 @interface FRKPlayer : FRKScreen
 - (instancetype)initWithURL:(NSURL *)url title:(NSString *)title subtitle:(NSString *)subtitle;
 
