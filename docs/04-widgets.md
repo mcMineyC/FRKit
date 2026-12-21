@@ -1,7 +1,7 @@
 # 04 Components
 
-Every UI component has its own header, source file and doc page, each with an example and, except for `FRKList`,
-screenshots taken on an Apple TV (see [images/README.md](images/README.md)). `#import "FRKit.h"` for all of them, or one
+Every UI component has its own header, source file and doc page, each with an example and screenshots taken on
+an Apple TV (see [images/README.md](images/README.md)). `#import "FRKit.h"` for all of them, or one
 header, e.g. `#import "UI/FRKGrid.h"`.
 
 | Component | Header | What it is | Doc |

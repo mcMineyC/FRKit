@@ -1,4 +1,4 @@
-// FRKList: sectioned list with the stock Settings focus, and FRKListScreen, the stock Settings layout.
+// FRKList: sectioned list with the theme's focus, and FRKListScreen, the stock Settings layout.
 
 #import "FRKit.h"
 
@@ -19,8 +19,8 @@ static CAShapeLayer *ChevronLayer(CGRect frame, UIColor *color) {
 // Metrics measured on the stock Settings > General screen (1080p screenshot / 1.5 = 720p design points):
 // rows 53 apart, text 31 in from the left, ">" 35 in from the right, title 40 pt light.
 
-#define ROW_TEXT      FRKRGB(0xd8d8d8)
-#define ROW_VALUE     FRKRGB(0x9a9a9a)
+#define ROW_TEXT      ([FRKTheme shared].rowText)
+#define ROW_VALUE     ([FRKTheme shared].secondary)
 
 @implementation FRKListItem
 + (FRKListItem *)header:(NSString *)title value:(NSString *)value {
@@ -149,10 +149,10 @@ static CAShapeLayer *ChevronLayer(CGRect frame, UIColor *color) {
         BOOL on = (NSInteger)i == _index;
         UIView *row = _views[i];
         UILabel *t = (UILabel *)[row viewWithTag:1], *v = (UILabel *)[row viewWithTag:2];
-        if (!item.header && !item.inert) t.textColor = on ? [UIColor whiteColor] : ROW_TEXT;
-        if (!item.header) v.textColor = on ? FRKRGB(0xc8c8c8) : ROW_VALUE;
+        if (!item.header && !item.inert) t.textColor = on ? [FRKTheme shared].focusText : ROW_TEXT;
+        if (!item.header) v.textColor = on ? [FRKTheme shared].focusSecondary : ROW_VALUE;
         for (CALayer *l in row.layer.sublayers)
-            if ([l.name isEqualToString:@"chevron"]) ((CAShapeLayer *)l).strokeColor = (on ? [UIColor whiteColor] : ROW_VALUE).CGColor;
+            if ([l.name isEqualToString:@"chevron"]) ((CAShapeLayer *)l).strokeColor = (on ? [FRKTheme shared].focusText : ROW_VALUE).CGColor;
     }
     if (_index < 0) return;
     CGFloat y = [_tops[_index] doubleValue], h = self.bounds.size.height, total = _content.frame.size.height;
@@ -196,7 +196,7 @@ static CAShapeLayer *ChevronLayer(CGRect frame, UIColor *color) {
     // icon tile: 257 pt rounded square centered at (350, 360), dark glyph, as on the stock screens
     CGFloat tw = FRKP(257);
     UIView *tile = [[UIView alloc] initWithFrame:CGRectMake(FRKP(350) - tw / 2, s.height / 2 - tw / 2, tw, tw)];
-    tile.backgroundColor = FRKRGB(0x262626);
+    tile.backgroundColor = [FRKTheme shared].iconTile;
     tile.layer.cornerRadius = FRKP(54);
     [self.frkRoot addSubview:tile];
     [self frkBuildTile:tile];

@@ -18,7 +18,7 @@ static FRKScreen *MakeGroupMenu(NSString *group) {
         }
         return items;
     };
-    menu.frkFooter = [NSString stringWithFormat:@"docs/components/%@.md", [group substringFromIndex:3]];
+    menu.frkFooter = [NSString stringWithFormat:[group isEqualToString:@"FRKTheme"] ? @"docs/09-themes.md" : @"docs/components/%@.md", [group substringFromIndex:3]];
     return menu;
 }
 

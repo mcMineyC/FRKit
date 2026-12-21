@@ -106,6 +106,7 @@ static NSArray *FRKKeyRows(int page) {
             UILabel *l = _views[r][c];
             BOOL on = (NSInteger)r == _r && (NSInteger)c == _c;
             l.backgroundColor = on ? FRKColorAccent : FRKColorCard;
+            l.textColor = on ? [FRKTheme shared].focusText : FRKColorText;
         }
 }
 

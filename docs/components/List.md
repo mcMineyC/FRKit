@@ -2,12 +2,19 @@
 
 The layout of the stock Settings screens (Apple TV Software 7.x). `FRKListScreen` shows an icon tile on the
 left and a title over a list on the right. `FRKList` is the list alone, for your own layout: sections, notes,
-values, a `>` on rows that open a screen, and the stock focus (dark fill, white outline, soft glow).
+values, a `>` on rows that open a screen, and the theme's focus: an accent fill, or the stock dark fill
+with a white outline.
 
-`#import "UI/FRKList.h"` (or `FRKit.h`). Gallery scene: `list`. No screenshot has been taken yet.
+`#import "UI/FRKList.h"` (or `FRKit.h`). Gallery scene: `list`.
 
-For the full stock look, call `[[FRKTheme shared] useSettingsLook]` at start-up
-(see [theming](../07-theming-and-images.md)).
+## Screenshot
+
+![list](../images/list.png)
+
+In the other themes: [themes](../09-themes.md).
+
+For the full stock look, call `[FRKTheme use:[FRKTheme settingsTheme]]` at start-up
+(see [themes](../09-themes.md)).
 
 ## Example
 
@@ -26,7 +33,7 @@ s.frkItemsBlock = ^NSArray *{               // runs on every appear, after each 
 };
 s.frkOnBuildTile = ^(UIView *tile) {        // draw the icon
     CAShapeLayer *icon = FRKGlyphLayer(CGRectInset(tile.bounds, FRKP(66), FRKP(66)), MyGlyphPath());
-    icon.fillColor = FRKRGB(0x0c0c0c).CGColor;
+    icon.fillColor = [FRKTheme shared].iconGlyph.CGColor;
     [tile.layer addSublayer:icon];
 };
 ```

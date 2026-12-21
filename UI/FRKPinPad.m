@@ -107,6 +107,7 @@ static NSInteger FRKPinKeyAt(NSInteger row, NSInteger col) {
         UILabel *k = _keys[i];
         BOOL lit = (NSInteger)i == FRKPinKeyAt(_row, _col);
         k.layer.backgroundColor = (lit ? FRKColorAccent : FRKColorCard).CGColor;
+        k.textColor = lit ? [FRKTheme shared].focusText : FRKColorText;
         void (^apply)(void) = ^{ k.transform = lit ? CGAffineTransformMakeScale(1.12, 1.12) : CGAffineTransformIdentity; };
         if (animated) [UIView animateWithDuration:0.12 animations:apply]; else apply();
     }
@@ -145,7 +146,7 @@ static NSInteger FRKPinKeyAt(NSInteger row, NSInteger col) {
         if (self->_mode == FRKPinVerify) {
             if (!self->_validate || self->_validate(pin)) { [self frkFinish:pin]; return; }
             self->_message.text = @"Wrong PIN. Try again.";
-            self->_message.textColor = FRKRGB(0xff6b6b);
+            self->_message.textColor = [FRKTheme shared].dangerText;
             [self frkShake];
         } else if (!self->_first) {
             self->_first = pin;
@@ -158,7 +159,7 @@ static NSInteger FRKPinKeyAt(NSInteger row, NSInteger col) {
             self->_first = nil;
             self->_titleLabel.text = self->_title;
             self->_message.text = [NSString stringWithFormat:@"The PINs didn't match. Choose a %ld-digit PIN.", (long)self->_frkLength];
-            self->_message.textColor = FRKRGB(0xff6b6b);
+            self->_message.textColor = [FRKTheme shared].dangerText;
             [self frkShake];
         }
         [self frkRefresh:NO];

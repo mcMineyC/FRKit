@@ -1,5 +1,5 @@
 // FRKList and FRKListScreen: the sectioned list and page layout of the stock Settings screens.
-// See docs/components/List.md. Use with -[FRKTheme useSettingsLook] for the full stock look.
+// See docs/components/List.md. Use with +[FRKTheme settingsTheme] for the full stock look.
 
 #import "UI/FRKScreen.h"
 
