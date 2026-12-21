@@ -41,7 +41,7 @@ It builds every `src/*.m` together with the toolkit into `build/MyApp.frapplianc
 | Target | Does |
 |---|---|
 | `make` | build the bundle |
-| `make sdk` | fetch and patch the iOS 9.3 SDK into `FRKit/vendor/sdk` (once per checkout) |
+| `make sdk` | fetch and patch the iOS 9.3 SDK into `FRKit/vendor/sdk` (`make` also does this when the SDK is missing) |
 | `make install IP=<ip>` | copy it to the Apple TV, install `Resources/AppIcon.png` as the main-menu icon, restart the UI |
 | `make log IP=<ip>` | follow `/var/mobile/Library/Logs/<NAME>.log` |
 | `make uninstall IP=<ip>` | remove it and restart the UI |
@@ -56,7 +56,7 @@ Optional variables, set before the include:
 | `SRCS` | `$(SRC_DIR)/*.m` | the source list |
 | `INFO_PLIST` | `Info.plist` | |
 | `RESOURCES` | `Resources` | copied into the bundle |
-| `SDK` | `FRKit/vendor/sdk/iPhoneOS9.3.sdk` | point it at an SDK you already have |
+| `SDK` | `FRKit/vendor/sdk/iPhoneOS9.3.sdk` | fetched there on the first build if missing; point it at an SDK you already have, or symlink one there |
 | `APP_CFLAGS`, `APP_LDFLAGS` | empty | extra compiler and linker flags |
 
 Use the same string for `NAME` and `FRKConfig`'s `appName`: `make log` and the boot-guard reset in
@@ -154,9 +154,8 @@ Check out the submodule, cache the SDK, then build:
   with:
     path: FRKit/vendor/sdk
     key: sdk-${{ hashFiles('FRKit/tools/setup-sdk.sh') }}
-- run: make sdk
 - run: brew install ldid
 - run: make
 ```
 
-`make sdk` exits early when the SDK is already there, so it is safe after a cache hit.
+`make` fetches the SDK only on a cache miss.

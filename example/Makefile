@@ -1,5 +1,5 @@
 # FRKit example appliance for Apple TV 3 (iOS 8.4.x, armv7). Run `make` inside example/.
-# Uses the SDK that `make sdk` (FRKit's tools/setup-sdk.sh) puts in FRKit's vendor/ folder, and needs ldid.
+# Uses FRKit's vendor/sdk/iPhoneOS9.3.sdk (fetched on the first build if missing), and needs ldid.
 #
 #   make                   build build/ExampleTV.frappliance (makes Resources/AppIcon.png first if missing)
 #   make install IP=...    copy it to a jailbroken Apple TV and restart its UI

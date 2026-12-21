@@ -13,7 +13,8 @@
 #   INFO_PLIST   default Info.plist
 #   RESOURCES    folder copied into the bundle (default Resources). An AppIcon.png there becomes the
 #                main-menu icon.
-#   SDK          the iOS 9.3 SDK (default FRKit/vendor/sdk/iPhoneOS9.3.sdk; `make sdk` fetches it)
+#   SDK          the iOS 9.3 SDK (default FRKit/vendor/sdk/iPhoneOS9.3.sdk). If it doesn't exist, the build
+#                fetches it there first; an existing folder or symlink is used as it is.
 #   APP_CFLAGS   extra compiler flags
 #   APP_LDFLAGS  extra linker flags (more frameworks, libraries)
 #
@@ -51,8 +52,12 @@ ATV        := sh $(FRK_DIR)/tools/atv.sh
 
 all: $(BUNDLE)
 
+# Only runs when $(SDK) doesn't exist (a symlink to an SDK counts as existing).
 $(SDK):
-	@echo "SDK missing: run 'make sdk' (fetches it into $(SDK))"; exit 1
+	@if [ -L "$(SDK)" ]; then echo "$(SDK) is a broken symlink: fix or remove it"; exit 1; fi
+	@if [ "$(notdir $(SDK))" != iPhoneOS9.3.sdk ]; then echo "SDK not found: $(SDK)"; exit 1; fi
+	@echo "SDK missing: fetching it into $(SDK)"
+	sh $(FRK_DIR)/tools/setup-sdk.sh $(patsubst %/,%,$(dir $(SDK)))
 
 sdk:
 	sh $(FRK_DIR)/tools/setup-sdk.sh $(patsubst %/,%,$(dir $(SDK)))

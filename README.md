@@ -34,7 +34,7 @@ Class and function prefix is `FRK`. Members of screen subclasses use `frk`, beca
    include FRKit/appliance.mk
    ```
 
-   Then `make sdk` once, `make`, and `make install IP=<apple tv>`.
+   Then `make` and `make install IP=<apple tv>`. The first build fetches the iOS 9.3 SDK into `FRKit/vendor/sdk`.
 
 3. Subclass `FRKAppliance`, name it as `NSPrincipalClass` in `Info.plist` (copy `example/Info.plist` and change the names), and start the runtime from a constructor:
 
