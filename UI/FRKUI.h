@@ -30,4 +30,7 @@
 #import "UI/FRKPlayer.h"
 #import "UI/FRKNowPlaying.h"
 #import "UI/FRKNowBar.h"
+#import "UI/FRKProfilePicker.h"
+#import "UI/FRKDetailScreen.h"
+#import "UI/FRKCodeScreen.h"
 #import "UI/FRKAppliance.h"
