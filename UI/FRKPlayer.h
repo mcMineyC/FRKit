@@ -1,7 +1,8 @@
 // FRKPlayer: full-screen video player on AVPlayer (VideoToolbox H.264 decode on the A5).
 // See docs/components/Player.md.
 //
-// Give it a URL (a file, progressive MP4, or HLS playlist) and it plays it. Set frkShowsControls
+// Give it a URL (a file, progressive MP4, or HLS playlist) and it plays it. It publishes
+// itself to FRKMediaCenter as "<appname>.video" while it is open. Set frkShowsControls
 // to NO to hide every on-screen control; the remote still works (Select/Play-Pause pauses, Left/Right
 // seeks, Menu stops). Generic on purpose: no server API, no accounts.
 //
@@ -20,6 +21,7 @@
 // ---- appearance -----------------------------------------------------------------
 @property (nonatomic) BOOL frkShowsControls;               // YES. NO hides overlay, hint and state text
 @property (nonatomic, copy) NSString *frkTitle, *frkSubtitle;
+@property (nonatomic, strong) NSURL *frkArtURL;             // a 16:9 still for Now Playing (FRKMediaCenter); optional
 @property (nonatomic, copy) NSString *frkHint;             // line under the bar; nil = default, @"" = none
 @property (nonatomic) NSTimeInterval frkControlsTimeout;   // 5: seconds the controls stay up while playing
 

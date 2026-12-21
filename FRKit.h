@@ -2,6 +2,7 @@
 // Include appliance.mk (or framework.mk) from your Makefile and #import "FRKit.h". See docs/README.md.
 
 #import "Core/FRKCore.h"
+#import "Media/FRKMediaCenter.h"
 #import "Media/FRKAudioQueue.h"
 #import "UI/FRKUI.h"
 #import "Net/FRKNet.h"

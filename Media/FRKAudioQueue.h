@@ -3,6 +3,7 @@
 // A queue of items (any objects: your song records) played one after another on AVPlayer, with shuffle,
 // repeat, previous/next, seeking, stall recovery, and skipping songs that won't play. It keeps playing while
 // the user browses; FRKNowPlaying and FRKNowBar show it. Starting a video should stop it (-stop).
+// It publishes itself to FRKMediaCenter as "<appname>.music", so other apps can show and control it.
 //
 // It knows nothing about your server. Give it:
 //   resolver   the stream URL for an item (async). `attempt` is 0, then 1, 2... after a playback failure if
@@ -11,19 +12,11 @@
 //   onEvent    Start / Progress (every 10 s and on pause and seek) / Stop (a song is over or left): report
 //              plays to your server here.
 
-#import "Core/FRKCore.h"
+#import "Media/FRKMediaCenter.h"
 
-typedef NS_ENUM(NSInteger, FRKRepeat) { FRKRepeatOff, FRKRepeatAll, FRKRepeatOne };
 typedef NS_ENUM(NSInteger, FRKAudioEvent) { FRKAudioStart, FRKAudioProgress, FRKAudioStop };
 
 extern NSString *const FRKAudioQueueChanged;     // posted on track, queue or play-state changes
-
-// What the screens show for an item.
-@interface FRKMediaInfo : NSObject
-@property (nonatomic, copy) NSString *title, *artist, *album, *detail;   // detail: e.g. the year
-@property (nonatomic, strong) NSURL *artURL, *backdropURL;               // artwork is drawn square
-@property (nonatomic) double duration;                                   // seconds, if known before playing
-@end
 
 @class FRKAudioQueue;
 typedef void (^FRKAudioResolved)(NSURL *url, NSString *error, BOOL retryable);
@@ -48,11 +41,14 @@ typedef void (^FRKAudioResolved)(NSURL *url, NSString *error, BOOL retryable);
 @property (nonatomic, readonly) double position, duration;
 @property (nonatomic, readonly, copy) NSString *error;   // why the last song was skipped or playback stopped
 - (FRKMediaInfo *)infoFor:(id)item;                      // the describer's answer, never nil
+@property (nonatomic, readonly) NSString *sourceIdentifier;           // its name in FRKMediaCenter
 - (id)upNext;                                            // the song after this one, if any
 
 // ---- control ----
 - (void)play:(NSArray *)items index:(NSInteger)index shuffle:(BOOL)shuffle;   // index -1 with shuffle: random start
 - (void)togglePause;
+- (void)pause;                                           // while a song is loading: it will wait, paused
+- (void)resume;
 - (void)next;
 - (void)previous;                                        // restarts the song when more than 3 s in
 - (void)jumpTo:(NSInteger)index;

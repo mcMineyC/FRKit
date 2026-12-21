@@ -19,6 +19,8 @@ static __weak FRKPlayer *gFRKActivePlayer;      // target of the debug `vframe` 
     double _duration, _seekTarget, _lastPos;
     int _seekStreak;
     NSTimeInterval _overlayUntil, _lastMoved, _lastActivity;
+    FRKMediaSource *_source;
+    BOOL _holdStart;                // paused from outside while loading: be ready, but wait
 
     UIView *_overlay, *_barBack, *_barFill, *_barKnob;
     UILabel *_titleLabel, *_subLabel, *_elapsed, *_remaining, *_state, *_hintLabel;
@@ -41,6 +43,8 @@ static __weak FRKPlayer *gFRKActivePlayer;      // target of the debug `vframe` 
 - (void)dealloc {
     [_tick invalidate];
     [self frkTeardown];
+    if (_source) FRKAudioSessionRelease([self frkAudioOwner]);      // no-op after a normal shutdown
+    [_source frkRemove];
 }
 
 // ---- state ----
@@ -59,8 +63,8 @@ static __weak FRKPlayer *gFRKActivePlayer;      // target of the debug `vframe` 
     return isfinite(t) ? MAX(0, t) : _frkStartSeconds;
 }
 
-- (void)setFrkTitle:(NSString *)title { _frkTitle = [title copy]; _titleLabel.text = _frkTitle; }
-- (void)setFrkSubtitle:(NSString *)subtitle { _frkSubtitle = [subtitle copy]; _subLabel.text = _frkSubtitle; }
+- (void)setFrkTitle:(NSString *)title { _frkTitle = [title copy]; _titleLabel.text = _frkTitle; [_source frkChanged]; }
+- (void)setFrkSubtitle:(NSString *)subtitle { _frkSubtitle = [subtitle copy]; _subLabel.text = _frkSubtitle; [_source frkChanged]; }
 - (void)setFrkHint:(NSString *)hint { _frkHint = [hint copy]; _hintLabel.text = [self frkHintText]; }
 
 - (void)setFrkShowsControls:(BOOL)show {
@@ -139,9 +143,8 @@ static __weak FRKPlayer *gFRKActivePlayer;      // target of the debug `vframe` 
     [super frkAppear:first];
     if (first) {
         gFRKActivePlayer = self;
-        NSError *e = nil;
-        [[AVAudioSession sharedInstance] setCategory:AVAudioSessionCategoryPlayback error:&e];
-        [[AVAudioSession sharedInstance] setActive:YES error:&e];
+        [self frkMakeSource];
+        FRKAudioSessionHold([self frkAudioOwner]);
         _tick = [NSTimer scheduledTimerWithTimeInterval:0.5 target:self selector:@selector(frkTick) userInfo:nil repeats:YES];
         [self frkRegisterDebug];
         [self frkOpen];
@@ -149,6 +152,7 @@ static __weak FRKPlayer *gFRKActivePlayer;      // target of the debug `vframe` 
         // Back from a screen pushed over the player (e.g. an options menu).
         _paused = NO;
         [_player play];
+        [_source frkChanged];
         [self frkShowControls:4];
     }
 }
@@ -160,6 +164,7 @@ static __weak FRKPlayer *gFRKActivePlayer;      // target of the debug `vframe` 
         _paused = YES;
         [_player pause];
         if (_started) [self frkStateChanged];
+        [_source frkChanged];
     }
     [super frkDisappear:final];
 }
@@ -181,6 +186,7 @@ static __weak FRKPlayer *gFRKActivePlayer;      // target of the debug `vframe` 
     _failed = NO; _ended = NO; _started = NO; _seeking = NO; _initialSeek = NO; _paused = NO;
     [self frkNotice:nil];
     [self frkBusy:YES];
+    [_source frkChanged];
     _state.text = @"Loading…";
     _overlayUntil = [NSDate timeIntervalSinceReferenceDate] + 1e9;
     if (_frkShowsControls) { _overlay.hidden = NO; _overlay.alpha = 1; [self frkUpdateOverlay]; }
@@ -235,9 +241,11 @@ static __weak FRKPlayer *gFRKActivePlayer;      // target of the debug `vframe` 
             FRKLog(@"player ready: duration %.0fs", self->_duration);
             void (^go)(void) = ^{
                 if (self->_stopped) return;
-                self->_paused = !self->_frkAutoPlay;
-                if (self->_frkAutoPlay) [self->_player play];
+                self->_paused = !self->_frkAutoPlay || self->_holdStart;
+                self->_holdStart = NO;
+                if (!self->_paused) [self->_player play];
                 [self frkReady];
+                [self->_source frkChanged];
                 [self frkShowControls:self->_paused ? 1e9 : self->_frkControlsTimeout];
             };
             if (self->_frkStartSeconds > 1) {
@@ -265,6 +273,7 @@ static __weak FRKPlayer *gFRKActivePlayer;      // target of the debug `vframe` 
 - (void)frkFinish {
     if (_stopped || _ended) return;
     _ended = YES;
+    [_source frkChanged];
     [self frkEnded];
 }
 
@@ -295,6 +304,7 @@ static __weak FRKPlayer *gFRKActivePlayer;      // target of the debug `vframe` 
     _failed = YES;
     [self frkBusy:NO];
     [self frkTeardown];
+    [_source frkChanged];
     _overlay.hidden = YES;
 }
 
@@ -318,8 +328,55 @@ static __weak FRKPlayer *gFRKActivePlayer;      // target of the debug `vframe` 
     [_tick invalidate]; _tick = nil;
     [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(frkCommitSeek) object:nil];
     [self frkTeardown];
-    [[AVAudioSession sharedInstance] setActive:NO withOptions:AVAudioSessionSetActiveOptionNotifyOthersOnDeactivation error:NULL];
+    FRKAudioSessionRelease([self frkAudioOwner]);
+    [_source frkRemove];
     if (_frkOnStop) _frkOnStop(self, pos);
+}
+
+// ---- FRKMediaCenter ----
+// Per player, not per app: one player may open while the previous one is closing.
+- (NSString *)frkAudioOwner { return [NSString stringWithFormat:@"%@ %p", _source.identifier, self]; }
+
+- (void)frkMakeSource {
+    __weak FRKPlayer *me = self;
+    _source = [[FRKMediaSource alloc] initWithKind:@"video"];
+    _source.frkStatus = ^FRKMediaStatus *{ return [me frkMediaStatus]; };
+    _source.frkCommand = ^(FRKMediaCommand command, double value) { [me frkMediaCommand:command value:value]; };
+}
+
+- (FRKMediaStatus *)frkMediaStatus {
+    if (_stopped || _failed || _ended) return nil;
+    FRKMediaStatus *s = [[FRKMediaStatus alloc] init];
+    s.video = YES;
+    s.info.title = _frkTitle;
+    s.info.artist = _frkSubtitle;
+    s.info.artURL = _frkArtURL;
+    s.state = _paused || _holdStart ? FRKMediaPaused : _started ? FRKMediaPlaying : FRKMediaLoading;
+    s.position = [self frkPosition];
+    s.duration = _duration;
+    s.commands = FRKMediaMask(FRKMediaPlay) | FRKMediaMask(FRKMediaPause) | FRKMediaMask(FRKMediaStop);
+    if (_started && _duration > 0) s.commands |= FRKMediaMask(FRKMediaSeek);
+    return s;
+}
+
+- (void)frkMediaCommand:(FRKMediaCommand)command value:(double)value {
+    BOOL covered = [[self stack] peekController] != self;
+    switch (command) {
+        case FRKMediaPlay:
+            _holdStart = NO;
+            // A video plays on screen: come back to the front, which resumes it.
+            if (covered) { _resumeOnAppear = YES; [[self stack] popToController:self]; }
+            else if (_started) [self frkPlay];
+            else [_source frkChanged];
+            break;
+        case FRKMediaPause:
+            if (_started) [self frkPause];
+            else { _holdStart = YES; [_source frkChanged]; }
+            break;
+        case FRKMediaStop: [self frkPop]; break;
+        case FRKMediaSeek: [self frkSeekTo:value]; break;
+        default: break;
+    }
 }
 
 // ---- periodic work ----
@@ -389,6 +446,7 @@ static __weak FRKPlayer *gFRKActivePlayer;      // target of the debug `vframe` 
     _paused = !_paused;
     if (_paused) [_player pause]; else [_player play];
     [self frkStateChanged];
+    [_source frkChanged];
     [self frkShowControls:_paused ? 1e9 : 3];
 }
 

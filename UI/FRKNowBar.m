@@ -7,7 +7,8 @@
     UILabel *_kicker, *_title, *_sub, *_time, *_hint;
     UIView *_track, *_fill;
     NSURL *_shownArt;
-    BOOL _laidOut;
+    NSData *_shownData;
+    BOOL _laidOut, _named;
 }
 
 + (CGFloat)frkHeight { return FRKP(116); }
@@ -69,12 +70,13 @@
 
 - (void)frkSetArt:(NSURL *)artURL wide:(BOOL)wide kicker:(NSString *)kicker title:(NSString *)title
          subtitle:(NSString *)subtitle time:(NSString *)time hint:(NSString *)hint progress:(double)fraction {
+    _frkSource = nil;
     BOOL relayout = wide != _frkWide;
     if (relayout) [self frkLayout:wide];
     if (relayout || !(artURL == _shownArt || [artURL isEqual:_shownArt])) {
         _shownArt = artURL;
-        _art.image = nil;
-        if (artURL) [FRKImages load:artURL into:_art];
+        _shownData = nil;
+        [FRKImages load:artURL into:_art];          // nil clears it, and drops a load still under way
     }
     _kicker.text = kicker; _title.text = title; _sub.text = subtitle; _time.text = time; _hint.text = hint;
     CGFloat tw = _track.bounds.size.width;
@@ -82,30 +84,45 @@
 }
 
 - (BOOL)frkShowAudioQueue {
-    FRKAudioQueue *q = [FRKAudioQueue shared];
-    id cur = q.current;
-    if (!cur) return NO;
-    FRKMediaInfo *info = [q infoFor:cur];
-    NSString *sub = info.artist.length && info.album.length ? [NSString stringWithFormat:@"%@  ·  %@", info.artist, info.album]
-                  : info.artist.length ? info.artist : info.album;
-    double pos = q.position, dur = q.duration;
-    NSString *state = q.loading ? @"LOADING" : q.paused ? @"PAUSED" : @"NOW PLAYING";
-    [self frkSetArt:info.artURL wide:NO
-             kicker:[NSString stringWithFormat:@"%@   ·   %ld OF %lu", state, (long)q.index + 1, (unsigned long)q.queue.count]
-              title:info.title subtitle:sub
-               time:dur > 0 ? [NSString stringWithFormat:@"%@ / %@", FRKClockString(pos), FRKClockString(dur)] : FRKClockString(pos)
-               hint:[NSString stringWithFormat:@"Select: Open      Play/Pause: %@      ◀\uFE0E ▶\uFE0E Skip", q.paused ? @"Play" : @"Pause"]
-           progress:dur > 0 ? pos / dur : 0];
+    FRKMediaSession *s = [FRKMediaCenter session:[FRKAudioQueue shared].sourceIdentifier];
+    if (!s || s.status.state == FRKMediaStopped) return NO;
+    [self frkShowSession:s named:NO];
     return YES;
 }
 
+- (void)frkShowSession:(FRKMediaSession *)session named:(BOOL)named {
+    FRKMediaStatus *st = session.status;
+    FRKMediaInfo *info = st.info;
+    _named = named;
+    NSString *sub = info.artist.length && info.album.length ? [NSString stringWithFormat:@"%@  ·  %@", info.artist, info.album]
+                  : info.artist.length ? info.artist : info.album;
+    double pos = MAX(0, st.position), dur = st.duration;
+    NSMutableArray *kicker = [NSMutableArray array];
+    if (named) [kicker addObject:session.name.uppercaseString];
+    [kicker addObject:st.state == FRKMediaLoading ? @"LOADING" : st.state == FRKMediaPaused ? @"PAUSED" : named ? @"PLAYING" : @"NOW PLAYING"];
+    if (st.count > 0) [kicker addObject:[NSString stringWithFormat:@"%ld OF %ld", (long)st.index + 1, (long)st.count]];
+    NSString *hint = [@"Select: Open      Play/Pause: " stringByAppendingString:session.active ? @"Pause" : @"Play"];
+    if ([session can:FRKMediaNext]) hint = [hint stringByAppendingString:@"      ◀\uFE0E ▶\uFE0E Skip"];
+    [self frkSetArt:info.artURL wide:st.video kicker:[kicker componentsJoinedByString:@"   ·   "]
+              title:info.title.length ? info.title : session.name subtitle:sub
+               time:dur > 0 ? [NSString stringWithFormat:@"%@ / %@", FRKClockString(pos), FRKClockString(dur)]
+                            : st.position >= 0 ? FRKClockString(pos) : @""
+               hint:hint progress:dur > 0 ? pos / dur : 0];
+    if (info.artworkData && info.artworkData != _shownData) _art.image = [UIImage imageWithData:info.artworkData];
+    else if (!info.artworkData && _shownData && !info.artURL) _art.image = nil;
+    _shownData = info.artworkData;
+    _frkSource = session.identifier;
+}
+
 - (BOOL)frkAudioKey:(FRKKey)key repeat:(BOOL)isRepeat {
-    FRKAudioQueue *q = [FRKAudioQueue shared];
-    if (!q.current) return NO;
+    FRKMediaSession *s = [FRKMediaCenter session:_frkSource];
+    if (!s || s.status.state == FRKMediaStopped) return NO;
     switch (key) {
-        case FRKKeyPlayPause: [q togglePause]; [self frkShowAudioQueue]; return YES;
-        case FRKKeyLeft: if (!isRepeat) [q previous]; return YES;
-        case FRKKeyRight: if (!isRepeat) [q next]; return YES;
+        case FRKKeyPlayPause:
+            if (!isRepeat && [s togglePause] && (s = [FRKMediaCenter session:_frkSource])) [self frkShowSession:s named:_named];
+            return YES;
+        case FRKKeyLeft: case FRKKeyRew: if (!isRepeat) [s send:FRKMediaPrevious value:0]; return YES;
+        case FRKKeyRight: case FRKKeyFwd: if (!isRepeat) [s send:FRKMediaNext value:0]; return YES;
         default: return NO;
     }
 }

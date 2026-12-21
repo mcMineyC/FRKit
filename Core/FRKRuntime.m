@@ -9,6 +9,7 @@
 + (instancetype)configWithAppName:(NSString *)appName {
     FRKConfig *c = [[FRKConfig alloc] init];
     c.appName = appName;
+    c.displayName = appName;
     c.logPath = [NSString stringWithFormat:@"/var/mobile/Library/Logs/%@.log", appName];
     c.bootGuardPath = [NSString stringWithFormat:@"/var/mobile/Library/Caches/%@.boot", appName];
     c.debugPrefix = appName.lowercaseString;

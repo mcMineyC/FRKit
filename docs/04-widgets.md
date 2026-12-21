@@ -22,7 +22,8 @@ header, e.g. `#import "UI/FRKGrid.h"`.
 | `FRKDialog` | `UI/FRKDialog.h` | alert, confirm and form dialog | [Dialog](components/Dialog.md) |
 | `FRKPlayer` | `UI/FRKPlayer.h` | video player, controls can be hidden, subclass hooks for servers | [Player](components/Player.md) |
 | `FRKAudioQueue` | `Media/FRKAudioQueue.h` | background music queue: shuffle, repeat, skip, reports | [AudioQueue](components/AudioQueue.md) |
-| `FRKNowPlaying`, `FRKNowBar` | `UI/FRKNowPlaying.h`, `UI/FRKNowBar.h` | Now Playing screen and now-playing strip | [NowPlaying](components/NowPlaying.md) |
+| `FRKMediaCenter` | `Media/FRKMediaCenter.h` | what every app on the box is playing: publish, list, control | [MediaCenter](components/MediaCenter.md) |
+| `FRKNowPlaying`, `FRKNowPlayingSources`, `FRKNowBar` | `UI/FRKNowPlaying.h`, `UI/FRKNowPlayingSources.h`, `UI/FRKNowBar.h` | Now Playing screen for any source, the list of all sources, and the now-playing strip | [NowPlaying](components/NowPlaying.md) |
 | `FRKProfilePicker` | `UI/FRKProfilePicker.h` | "Who's watching?" profile tiles, drawn avatars | [ProfilePicker](components/ProfilePicker.md) |
 | `FRKDetailScreen` | `UI/FRKDetailScreen.h` | item page: artwork, text, button row | [Detail](components/Detail.md) |
 | `FRKCodeScreen` | `UI/FRKCodeScreen.h` | pairing-code sign-in that polls | [CodeScreen](components/CodeScreen.md) |
@@ -42,6 +43,7 @@ directly from the Mac with the debug channel: `scene <id>` (see [08-debugging.md
 - Children of a media item (seasons, episodes, album tracks) with artwork: `FRKMediaListScreen`.
 - A list screen with your own look: subclass `FRKBaseListScreen` and override its layout hooks.
 - Music that keeps playing while the user browses: `FRKAudioQueue`, shown by `FRKNowPlaying` and `FRKNowBar`.
+- Your own playback engine in the system-wide Now Playing: publish an `FRKMediaSource`.
 - Settings that look like the stock Settings app, with sections or rows that change while shown: `FRKListScreen`.
 - A wall of artwork, thousands of items: `FRKGrid`. A few labelled rows of artwork: `FRKShelves`.
 - Asking for text: `FRKKeyboard`. Text as part of a form: `FRKTextField`, or a field inside `FRKDialog`.

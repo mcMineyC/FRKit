@@ -8,6 +8,7 @@ A source-level toolkit for building Apple TV 3 appliances (Apple TV Software 7.x
 |---|---|
 | `Core/` | Runtime start-up and boot-loop guard, logging, [themes](docs/09-themes.md) (built-in, or generated from one accent colour) and 720p-scaled metrics, BackRow declarations |
 | `UI/` | One header and source per component: `FRKScreen`, `FRKImages`, `FRKRows`, `FRKMenu`, `FRKList`, `FRKKeyboard`, `FRKPinPad`, `FRKTile`, `FRKGrid`, `FRKShelves`, `FRKTextField`, `FRKSlider`, `FRKDialog`, `FRKPlayer`, `FRKAppliance`; `FRKUI.h` imports them all |
+| `Media/` | `FRKAudioQueue` (background music) and `FRKMediaCenter`: the [system-wide now playing](docs/components/MediaCenter.md), shared by every FRKit app on the box |
 | `Net/` | JSON HTTP client, WebSocket (RFC 6455), reconnecting WebSocket client, UDP broadcast discovery |
 | `Storage/` | `FRKSettings` (plist with defaults) and `FRKJSONStore` (atomic JSON file) |
 | `Debug/` | SSH-driven debug channel: screenshots, key presses, custom commands |
