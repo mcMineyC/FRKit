@@ -4,8 +4,9 @@ A full-screen video player on AVPlayer (hardware H.264 decode through VideoToolb
 (a file, a progressive MP4, or an HLS playlist) and it plays it. The on-screen controls are an overlay that
 can be switched off with one boolean.
 
-It is generic on purpose: no server API, no accounts. JellyfinTV's `JFPlayer` keeps its own server logic
-(PlaybackInfo, transcode fallback, progress reports); it has not been rebased on `FRKPlayer`.
+It is generic on purpose: no server API, no accounts. A server-backed player subclasses it and overrides the
+hooks in [Subclassing](#subclassing); JellyfinTV's `JFPlayer` does that for PlaybackInfo, the transcode
+fallback, progress reports and next-episode rollover.
 
 `#import "UI/FRKPlayer.h"` (or `FRKit.h`). Gallery scenes: `player-controls`, `player-paused`,
 `player-nocontrols`.
@@ -68,3 +69,36 @@ p.frkOnStop = ^(FRKPlayer *player, double position) { /* popped: remember where 
 - The gallery plays a sample HLS stream. If it is unreachable, the player shows its error notice. To use your
   own, write a URL to `/var/mobile/Library/Caches/ExampleTV-video-url` on the Apple TV, or run
   `tools/capture-docs.sh <ip> --video <url>`.
+
+## Subclassing
+
+Every block above is called from a method, so a subclass can override the method instead. Call `super` to
+keep the block working.
+
+| Hook | When | Default |
+|---|---|---|
+| `-frkResolveURL:` | the player opens, and on `-frkReopenAt:` | the URL given at init. Call `done(url, nil)`, or `done(nil, error)` to fail. An answer for an older open is ignored |
+| `-frkReady` | playing has started, after the jump to `frkStartSeconds` | `frkOnReady` |
+| `-frkProgress:` | about twice a second while started | `frkOnProgress` |
+| `-frkStateChanged` | paused, resumed, a seek landed, or a screen was pushed over the player | `frkOnStateChange` |
+| `-frkPlaybackFailed:` | the stream failed | `-frkFail:`. Override to retry another way, e.g. `[self frkReopenAt:self.frkPosition]` |
+| `-frkEnded` | the end was reached (or `-frkFinish`) | `frkOnEnd`, else pop |
+| `-frkWillStop:` | popped or torn down, before the player goes away | none |
+| `-frkHasOptions`, `-frkShowOptions` | Down / Select-hold | `frkOnOptions` |
+
+Methods for subclasses: `-frkReopenAt:` (tear down and open again, resolving the URL again), `-frkFinish`,
+`-frkFail:`, `-frkFailWithMessage:`. `frkDuration` is settable, for a duration known before the stream is
+ready (the stream's own replaces it). `frkHasEnded` and `frkHasFailed` report the end and failure states.
+
+```objc
+@interface MyPlayer : FRKPlayer
+@end
+
+@implementation MyPlayer
+- (void)frkResolveURL:(void (^)(NSURL *, NSError *))done {
+    [MyServer askForStream:self.itemId done:^(NSURL *url, NSError *error) { done(url, error); }];
+}
+- (void)frkReady { [MyServer reportStart:self.itemId]; [super frkReady]; }
+- (void)frkWillStop:(double)position { [MyServer reportStop:self.itemId at:position]; [super frkWillStop:position]; }
+@end
+```

@@ -1,7 +1,9 @@
 # FRKRows
 
-A vertical list of text rows with a moving highlight. It is the list inside `FRKMenu`; use it directly when
-you want a list inside your own screen layout.
+A vertical list of text rows with a moving highlight. It is the list inside `FRKMenu` and
+`FRKMediaListScreen`; use it directly when you want a list inside your own screen layout. It is an
+[FRKList](List.md) subclass with compact metrics, so `frkItems` (with keys, headers and values) works too;
+`-frkSetTitles:values:` is the short form.
 
 `#import "UI/FRKRows.h"` (or `FRKit.h`). Gallery scene: `rows`.
 

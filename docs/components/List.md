@@ -7,6 +7,25 @@ with a white outline.
 
 `#import "UI/FRKList.h"` (or `FRKit.h`). Gallery scene: `list`.
 
+## One list, several looks
+
+All the list screens share one base class, `FRKBaseListScreen`: a title, an `FRKList` and an optional footer,
+filled from `FRKListItem` objects. It handles the keys (Up/Down move, Select runs the row's action and
+reloads, Play/Pause goes to `-frkPlayPause:`), the reloads and keeping focus on the same row key. The
+subclasses only change the look:
+
+| Class | Look |
+|---|---|
+| `FRKBaseListScreen` | a centered column |
+| `FRKMenu` | centered compact rows (`FRKRows`): options and pickers. See [Menu](Menu.md) |
+| `FRKListScreen` | the stock Settings layout: icon tile on the left, title over the list on the right |
+| `FRKMediaListScreen` | backdrop, artwork and details on the left, compact rows on the right. See [MediaList](MediaList.md) |
+
+`FRKRows` is `FRKList` with compact metrics. For your own look, subclass `FRKBaseListScreen` and override the
+layout hooks (`-frkTitleFrame`, `-frkListFrame`, `-frkMakeList:`, `-frkBuildBackground`, `-frkBuildSide`...).
+The behaviour hooks are `-frkItems`, `-frkFocusChanged:`, `-frkSelect:` and `-frkPlayPause:`; each defaults
+to the matching block (`frkItemsBlock`, `frkOnFocus`, the row's `action`, `frkOnPlayPause`).
+
 ## Screenshot
 
 ![list](../images/list.png)
