@@ -25,7 +25,7 @@
         _track.layer.cornerRadius = FRKP(4);
         [self addSubview:_track];
         _fill = [[UIView alloc] init];
-        _fill.backgroundColor = FRKColorAccent;
+        _fill.backgroundColor = [FRKTheme shared].bar;
         _fill.layer.cornerRadius = FRKP(4);
         [_track addSubview:_fill];
         _knob = [[UIView alloc] init];
@@ -75,7 +75,7 @@
     CGFloat k = _frkFocused ? FRKP(30) : FRKP(22);
     _knob.layer.cornerRadius = k / 2;
     _knob.frame = CGRectMake(x + w * frac - k / 2, (s.height - k) / 2, k, k);
-    self.backgroundColor = _frkFocused ? FRKRGB(0x3a3a46) : FRKColorCard;
+    self.backgroundColor = _frkFocused ? [FRKTheme shared].cardFocused : FRKColorCard;
     self.layer.borderWidth = _frkFocused ? FRKP(3) : 0;
 }
 

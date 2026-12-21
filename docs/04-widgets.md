@@ -10,6 +10,7 @@ header, e.g. `#import "UI/FRKGrid.h"`.
 | `FRKImages` | `UI/FRKImages.h` | async image loader, memory and disk cache | [Images](components/Images.md) |
 | `FRKRows` | `UI/FRKRows.h` | highlighted list of rows | [Rows](components/Rows.md) |
 | `FRKMenu` | `UI/FRKMenu.h` | option list screen with live values | [Menu](components/Menu.md) |
+| `FRKList`, `FRKListScreen` | `UI/FRKList.h` | sectioned list and screen in the stock Settings layout | [List](components/List.md) |
 | `FRKKeyboard` | `UI/FRKKeyboard.h` | on-screen keyboard (also Bluetooth and Remote app) | [Keyboard](components/Keyboard.md) |
 | `FRKPinPad` | `UI/FRKPinPad.h` | PIN verify / new PIN | [PinPad](components/PinPad.md) |
 | `FRKTile` | `UI/FRKTile.h` | artwork tile: title, subtitle, progress, badge | [Tile](components/Tile.md) |
@@ -32,6 +33,7 @@ directly from the Mac with the debug channel: `scene <id>` (see [08-debugging.md
 ## Which one do I use?
 
 - A list of options or settings: `FRKMenu`. A list inside your own layout: `FRKRows`.
+- Settings that look like the stock Settings app, with sections or rows that change while shown: `FRKListScreen`.
 - A wall of artwork, thousands of items: `FRKGrid`. A few labelled rows of artwork: `FRKShelves`.
 - Asking for text: `FRKKeyboard`. Text as part of a form: `FRKTextField`, or a field inside `FRKDialog`.
 - A yes/no question, a message, or a small settings form: `FRKDialog`.

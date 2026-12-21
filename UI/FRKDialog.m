@@ -117,12 +117,12 @@
     if (_toggle) {
         _value.text = _on ? @"On" : @"Off";
         _value.frame = CGRectMake(pad + cap, 0, s.width - 2 * pad - cap - FRKP(80), s.height);
-        _track.backgroundColor = _on ? FRKColorAccent : [[UIColor whiteColor] colorWithAlphaComponent:0.22];
+        _track.backgroundColor = _on ? [FRKTheme shared].bar : [[UIColor whiteColor] colorWithAlphaComponent:0.22];
         _knob.frame = CGRectMake(_on ? FRKP(37) : FRKP(3), FRKP(3), FRKP(24), FRKP(24));
     } else {
         _value.frame = CGRectMake(pad + cap, 0, s.width - 2 * pad - cap, s.height);
     }
-    self.backgroundColor = _frkFocused ? FRKRGB(0x3a3a46) : FRKColorCard;
+    self.backgroundColor = _frkFocused ? [FRKTheme shared].cardFocused : FRKColorCard;
     self.layer.borderWidth = _frkFocused ? FRKP(3) : 0;
 }
 
@@ -211,7 +211,7 @@
     UIView *card = [[UIView alloc] initWithFrame:CGRectMake(floor((s.width - cardW) / 2), floor((s.height - cardH) / 2), cardW, cardH)];
     card.backgroundColor = [[UIColor blackColor] colorWithAlphaComponent:0.35];
     card.layer.cornerRadius = FRKP(14);
-    card.layer.borderColor = FRKRGB(0x3a3a46).CGColor;
+    card.layer.borderColor = [FRKTheme shared].border.CGColor;
     card.layer.borderWidth = FRKP(2);
     [self.frkRoot addSubview:card];
 
@@ -269,7 +269,7 @@
             y += rowH + gap;
         }
         y += -gap + FRKP(8);
-        _errorLabel = FRKLabel(FRKFont(18), FRKRGB(0xff6b6b), 1);
+        _errorLabel = FRKLabel(FRKFont(18), [FRKTheme shared].dangerText, 1);
         _errorLabel.textAlignment = NSTextAlignmentCenter;
         _errorLabel.text = _errorText;
         _errorLabel.frame = CGRectMake(pad, y, cw, FRKP(28));
@@ -330,10 +330,11 @@
         UIView *v = _buttonViews[j];
         FRKDialogButton *b = _buttons[j];
         BOOL on = _focus == nF && (NSInteger)j == _button;
-        v.backgroundColor = on ? (b.style == FRKButtonDestructive ? FRKRGB(0xc23a3a) : FRKColorAccent) : FRKColorCard;
+        v.backgroundColor = on ? (b.style == FRKButtonDestructive ? [FRKTheme shared].danger : FRKColorAccent) : FRKColorCard;
         v.layer.borderWidth = on ? FRKP(3) : 0;
         UILabel *l = (UILabel *)[v viewWithTag:1];
-        l.textColor = on ? FRKColorText : b.style == FRKButtonDestructive ? FRKRGB(0xff6b6b)
+        l.textColor = on ? (b.style == FRKButtonDestructive ? FRKColorText : [FRKTheme shared].focusText)
+                    : b.style == FRKButtonDestructive ? [FRKTheme shared].dangerText
                     : b.style == FRKButtonCancel ? FRKColorDim : FRKColorText;
     }
 }

@@ -15,8 +15,7 @@
         _scroller = [[UIView alloc] initWithFrame:self.bounds];
         [self addSubview:_scroller];
         _highlight = [[UIView alloc] initWithFrame:CGRectZero];
-        _highlight.backgroundColor = FRKColorAccent;
-        _highlight.layer.cornerRadius = FRKP(6);
+        FRKStyleFocus(_highlight, YES);
         [_scroller addSubview:_highlight];
         _rows = [NSMutableArray array];
     }
@@ -35,10 +34,12 @@
         CGFloat vw = value.length ? MIN(w * 0.45, [value sizeWithAttributes:@{NSFontAttributeName: FRKFont(20)}].width + FRKP(4)) : 0;
         UILabel *t = FRKLabel(FRKFont(22), FRKColorText, 1);
         t.text = titles[i];
+        t.tag = 1;
         t.frame = CGRectMake(FRKP(18), 0, w - FRKP(36) - vw - (vw ? FRKP(12) : 0), _rowH);
         [row addSubview:t];
         if (vw) {
-            UILabel *v = FRKLabel(FRKFont(20), FRKRGB(0xd0d0d8), 1);
+            UILabel *v = FRKLabel(FRKFont(20), FRKColorText, 1);
+            v.tag = 2;
             v.text = value; v.textAlignment = NSTextAlignmentRight;
             v.frame = CGRectMake(w - FRKP(18) - vw, 0, vw, _rowH);
             [row addSubview:v];
@@ -54,6 +55,12 @@
 - (void)frkMove:(NSInteger)index animated:(BOOL)animated {
     if (!_rows.count) return;
     _frkIndex = MAX(0, MIN(index, (NSInteger)_rows.count - 1));
+    FRKTheme *theme = [FRKTheme shared];
+    for (NSUInteger i = 0; i < _rows.count; i++) {
+        BOOL on = (NSInteger)i == _frkIndex;
+        ((UILabel *)[_rows[i] viewWithTag:1]).textColor = on ? theme.focusText : theme.rowText;
+        ((UILabel *)[_rows[i] viewWithTag:2]).textColor = on ? theme.focusSecondary : theme.secondary;
+    }
     CGFloat h = self.bounds.size.height, total = _rows.count * _rowH;
     CGFloat y = _frkIndex * _rowH, off = -_scroller.frame.origin.y;
     if (y < off + _rowH) off = y - _rowH;

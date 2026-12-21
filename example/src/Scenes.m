@@ -173,6 +173,99 @@ static FRKScreen *SceneImages(void) {
     }];
 }
 
+// ---- FRKTheme ------------------------------------------------------------------
+
+// Theme scenes install a theme while they are on the stack and put the default back when they are popped.
+static void WithTheme(FRKScreen *s) {
+    s.frkOnDisappear = ^(FRKScreen *screen, BOOL final) { if (final) [FRKTheme use:nil]; };
+}
+
+// One screen with a bit of everything that takes colours from the theme.
+static FRKScreen *ThemeSample(NSString *title, NSString *code, FRKTheme *theme) {
+    [FRKTheme use:theme];
+    FRKRows *rows = [[FRKRows alloc] initWithFrame:CGRectMake(FRKP(80), FRKP(190), FRKP(520), FRKP(312))];
+    [rows frkSetTitles:@[@"Playback", @"Audio", @"Subtitles", @"Network", @"Storage", @"About"]
+                values:@[@"", @"Stereo", @"English", @"Wi-Fi", @"12 GB", @"1.0"]];
+    [rows frkMove:1 animated:NO];
+    FRKScreen *s = [FRKScreen screenWithBuild:^(FRKScreen *screen) {
+        Header(screen, title, code);
+        UIView *root = screen.frkRoot;
+        [root addSubview:rows];
+        UILabel *status = FRKLabel(FRKBoldFont(19), theme.accentText, 1);
+        status.text = @"accentText: Connected";
+        status.frame = CGRectMake(FRKP(98), FRKP(520), FRKP(300), FRKP(30));
+        [root addSubview:status];
+        UILabel *error = FRKLabel(FRKBoldFont(19), theme.dangerText, 1);
+        error.text = @"dangerText: Failed";
+        error.frame = CGRectMake(FRKP(400), FRKP(520), FRKP(220), FRKP(30));
+        [root addSubview:error];
+
+        CGFloat x = FRKP(660), w = FRKP(540);
+        FRKTextField *name = [[FRKTextField alloc] initWithFrame:CGRectMake(x, FRKP(190), w, [FRKTextField frkDefaultHeight])];
+        name.frkCaption = @"Name"; name.frkText = @"Apple TV";
+        [root addSubview:name];
+        FRKSlider *volume = [[FRKSlider alloc] initWithFrame:CGRectMake(x, FRKP(266), w, [FRKSlider frkDefaultHeight])];
+        volume.frkCaption = @"Volume"; volume.frkValue = 0.6; volume.frkFocused = YES;
+        [root addSubview:volume];
+        CGFloat tx = x;
+        for (int i = 0; i < 2; i++) {
+            FRKTile *t = [[FRKTile alloc] initWithStyle:FRKTileAction];
+            CGRect f = t.frame; f.origin = CGPointMake(tx + FRKP(10), FRKP(362)); t.frame = f;
+            [root addSubview:t];
+            [t frkSetTitle:nil subtitle:nil placeholder:i ? @"Settings" : @"Search" imageURL:nil progress:0 badge:nil];
+            [t setFrkLit:i == 0 animated:NO];
+            tx += f.size.width + FRKP(36);
+        }
+        // the colour roles
+        NSArray *roles = @[@"background", @"card", @"cardFocused", @"accent", @"accentText", @"focusText", @"rowText", @"secondary", @"dim", @"danger"];
+        CGFloat sw = FRKP(112);
+        for (NSUInteger i = 0; i < roles.count; i++) {
+            UIView *v = [[UIView alloc] initWithFrame:CGRectMake(FRKP(80) + i * sw, FRKP(600), sw - FRKP(8), FRKP(40))];
+            v.backgroundColor = [theme valueForKey:roles[i]];
+            v.layer.cornerRadius = FRKP(4);
+            v.layer.borderWidth = 1;
+            v.layer.borderColor = [[UIColor whiteColor] colorWithAlphaComponent:0.25].CGColor;
+            [root addSubview:v];
+            UILabel *l = FRKLabel(FRKFont(14), theme.dim, 1);
+            l.textAlignment = NSTextAlignmentCenter;
+            l.text = roles[i];
+            l.frame = CGRectMake(v.frame.origin.x, FRKP(644), v.frame.size.width, FRKP(22));
+            [root addSubview:l];
+        }
+    }];
+    s.frkOnKey = ^BOOL(FRKScreen *screen, FRKKey key, BOOL isRepeat) {
+        if (key == FRKKeyUp) { [rows frkMove:rows.frkIndex - 1 animated:YES]; return YES; }
+        if (key == FRKKeyDown) { [rows frkMove:rows.frkIndex + 1 animated:YES]; return YES; }
+        return NO;
+    };
+    WithTheme(s);
+    return s;
+}
+
+static FRKScreen *SceneList(void);
+static FRKScreen *ThemeList(FRKTheme *theme) {
+    [FRKTheme use:theme];
+    FRKScreen *s = SceneList();
+    WithTheme(s);
+    return s;
+}
+
+static FRKTheme *Green(void) { return [FRKTheme themeWithAccent:FRKRGB(0x2bb673)]; }
+static FRKTheme *Amber(void) { return [FRKTheme themeWithAccent:FRKRGB(0xf5a524)]; }
+static FRKTheme *Red(void) { return [FRKTheme tintedThemeWithAccent:FRKRGB(0xe83845)]; }
+static FRKTheme *Violet(void) { return [FRKTheme tintedThemeWithAccent:FRKRGB(0x7c5cff)]; }
+
+static FRKScreen *SceneThemeJellyfin(void) { return ThemeSample(@"Jellyfin", @"[FRKTheme jellyfinTheme]", [FRKTheme jellyfinTheme]); }
+static FRKScreen *SceneThemeSettings(void) { return ThemeSample(@"Stock Settings", @"[FRKTheme settingsTheme]", [FRKTheme settingsTheme]); }
+static FRKScreen *SceneThemeGreen(void) { return ThemeSample(@"Accent, neutral", @"[FRKTheme themeWithAccent:FRKRGB(0x2bb673)]", Green()); }
+static FRKScreen *SceneThemeAmber(void) { return ThemeSample(@"Accent, neutral", @"[FRKTheme themeWithAccent:FRKRGB(0xf5a524)]", Amber()); }
+static FRKScreen *SceneThemeRed(void) { return ThemeSample(@"Accent, tinted", @"[FRKTheme tintedThemeWithAccent:FRKRGB(0xe83845)]", Red()); }
+static FRKScreen *SceneThemeViolet(void) { return ThemeSample(@"Accent, tinted", @"[FRKTheme tintedThemeWithAccent:FRKRGB(0x7c5cff)]", Violet()); }
+static FRKScreen *SceneThemeJellyfinList(void) { return ThemeList([FRKTheme jellyfinTheme]); }
+static FRKScreen *SceneThemeSettingsList(void) { return ThemeList([FRKTheme settingsTheme]); }
+static FRKScreen *SceneThemeGreenList(void) { return ThemeList(Green()); }
+static FRKScreen *SceneThemeRedList(void) { return ThemeList(Red()); }
+
 // ---- FRKRows -------------------------------------------------------------------
 
 static FRKScreen *SceneRows(void) {
@@ -210,6 +303,32 @@ static FRKScreen *SceneMenu(void) {
     m.frkFooter = @"Rows show live values; the items block re-runs after every selection.\nfrkFocus picks the starting row.";
     m.frkFocus = 1;
     return m;
+}
+
+// ---- FRKList -------------------------------------------------------------------
+
+static BOOL gWiFi = YES;
+
+static FRKScreen *SceneList(void) {
+    FRKListScreen *s = [FRKListScreen listWithTitle:@"Network" items:^NSArray *{
+        NSMutableArray *items = [NSMutableArray array];
+        [items addObject:[FRKListItem key:@"wifi" title:@"Wi-Fi" value:gWiFi ? @"On" : @"Off" action:^{ gWiFi = !gWiFi; }]];
+        [items addObject:[[FRKListItem key:@"about" title:@"About" value:nil action:^{ FRKToastNext(@"FRKit gallery"); }] withChevron]];
+        if (!gWiFi) return items;
+        [items addObject:[FRKListItem header:@"Networks" value:@"Searching…"]];
+        [items addObject:[FRKListItem key:@"net:home" title:@"Home" value:@"Connected" action:nil]];
+        [items addObject:[FRKListItem key:@"net:office" title:@"Office" value:nil action:nil]];
+        [items addObject:[FRKListItem note:@"A note is never focused"]];
+        return items;
+    }];
+    s.frkOnBuildTile = ^(UIView *tile) {
+        UIBezierPath *bars = [UIBezierPath bezierPath];
+        for (int i = 0; i < 4; i++) [bars appendPath:[UIBezierPath bezierPathWithRect:CGRectMake(6 + i * 24, 74 - i * 22, 16, 20 + i * 22)]];
+        CAShapeLayer *icon = FRKGlyphLayer(CGRectInset(tile.bounds, FRKP(66), FRKP(66)), bars);
+        icon.fillColor = [FRKTheme shared].iconGlyph.CGColor;
+        [tile.layer addSublayer:icon];
+    };
+    return s;
 }
 
 // ---- FRKKeyboard ---------------------------------------------------------------
@@ -530,8 +649,19 @@ NSArray *GalleryScenes(void) {
             S(@"screen-notice", @"FRKScreen", @"Notice and toast", SceneNotice),
             S(@"screen-keys", @"FRKScreen", @"Key callbacks", SceneKeys),
             S(@"images", @"FRKImages", @"Loading modes", SceneImages),
+            S(@"theme-jellyfin", @"FRKTheme", @"Jellyfin (default)", SceneThemeJellyfin),
+            S(@"theme-jellyfin-list", @"FRKTheme", @"Jellyfin, list screen", SceneThemeJellyfinList),
+            S(@"theme-settings", @"FRKTheme", @"Stock Settings", SceneThemeSettings),
+            S(@"theme-settings-list", @"FRKTheme", @"Stock Settings, list screen", SceneThemeSettingsList),
+            S(@"theme-accent-green", @"FRKTheme", @"Accent: green, like SendspinTV", SceneThemeGreen),
+            S(@"theme-accent-green-list", @"FRKTheme", @"Accent: green, list screen", SceneThemeGreenList),
+            S(@"theme-accent-amber", @"FRKTheme", @"Accent: amber", SceneThemeAmber),
+            S(@"theme-tinted-red", @"FRKTheme", @"Tinted: red, like WireGuardTV", SceneThemeRed),
+            S(@"theme-tinted-red-list", @"FRKTheme", @"Tinted: red, list screen", SceneThemeRedList),
+            S(@"theme-tinted-violet", @"FRKTheme", @"Tinted: violet", SceneThemeViolet),
             S(@"rows", @"FRKRows", @"Highlighted rows", SceneRows),
             S(@"menu", @"FRKMenu", @"Settings menu", SceneMenu),
+            S(@"list", @"FRKList", @"Settings-style screen", SceneList),
             S(@"keyboard", @"FRKKeyboard", @"Plain", SceneKeyboard),
             S(@"keyboard-secure", @"FRKKeyboard", @"Secure", SceneKeyboardSecure),
             S(@"pin-verify", @"FRKPinPad", @"Verify, 4 digits", ScenePinVerify),

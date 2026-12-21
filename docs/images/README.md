@@ -21,7 +21,9 @@ Rerun the script after changing a component or its scene, and commit the new ima
 |---|---|---|
 | `screen-busy`, `screen-notice`, `screen-keys` | FRKScreen | spinner; notice and toast; key callbacks |
 | `images` | FRKImages | plain, sized and rounded, and nil loads |
+| `theme-*` | FRKTheme | the themes of [09-themes.md](../09-themes.md); `-list` = as an `FRKListScreen` |
 | `rows` | FRKRows | highlighted rows with values |
+| `list` | FRKListScreen | sections, note, chevron, icon tile |
 | `menu` | FRKMenu | settings menu with footer and initial row |
 | `keyboard`, `keyboard-secure` | FRKKeyboard | plain and secure |
 | `pin-verify`, `pin-six`, `pin-new` | FRKPinPad | 4 digits, 6 digits, new PIN |

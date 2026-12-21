@@ -56,12 +56,12 @@
             _progressBack.backgroundColor = [[UIColor blackColor] colorWithAlphaComponent:0.6];
             _progressBack.layer.cornerRadius = ph / 2;
             _progressFill = [[UIView alloc] initWithFrame:CGRectZero];
-            _progressFill.backgroundColor = FRKColorAccent;
+            _progressFill.backgroundColor = [FRKTheme shared].bar;
             _progressFill.layer.cornerRadius = ph / 2;
             [_progressBack addSubview:_progressFill];
             [_art addSubview:_progressBack];
 
-            _badge = FRKLabel(FRKBoldFont(14), FRKColorText, 1);
+            _badge = FRKLabel(FRKBoldFont(14), [FRKTheme shared].focusText, 1);
             _badge.textAlignment = NSTextAlignmentCenter;
             // Layer background, not UILabel's: the latter only rounds with a mask on iOS 8.
             _badge.layer.backgroundColor = FRKColorAccent.CGColor;
@@ -117,7 +117,10 @@
     };
     _art.layer.borderWidth = lit ? FRKP(3) : 0;
     _title.textColor = lit ? FRKColorText : FRKColorDim;
-    if (_style == FRKTileAction) _art.backgroundColor = lit ? FRKColorAccent : FRKColorCard;
+    if (_style == FRKTileAction) {
+        _art.backgroundColor = lit ? FRKColorAccent : FRKColorCard;
+        _placeholder.textColor = lit ? [FRKTheme shared].focusText : FRKColorText;
+    }
     if (lit) [self.superview bringSubviewToFront:self];
     if (animated) [UIView animateWithDuration:0.15 delay:0 options:UIViewAnimationOptionBeginFromCurrentState
                                    animations:apply completion:nil];

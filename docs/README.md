@@ -19,6 +19,7 @@ BackRow controller is a UIView with many private members.
 | [06-storage.md](06-storage.md) | `FRKSettings`, `FRKJSONStore` |
 | [07-theming-and-images.md](07-theming-and-images.md) | `FRKTheme`, metrics, `FRKImages` |
 | [08-debugging.md](08-debugging.md) | Logging and the SSH debug channel |
+| [09-themes.md](09-themes.md) | The built-in and accent-generated themes, with screenshots; writing your own |
 
 A working appliance is in `example/`: the gallery, with one scene per component feature.
 Screenshots for the component pages are in [images/](images/README.md).

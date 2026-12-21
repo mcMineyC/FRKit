@@ -44,7 +44,7 @@
         _valueLabel.text = _frkSecure ? [@"" stringByPaddingToLength:_frkText.length withString:@"•" startingAtIndex:0] : _frkText;
         _valueLabel.textColor = FRKColorText;
     }
-    self.backgroundColor = _frkFocused ? FRKRGB(0x3a3a46) : FRKColorCard;
+    self.backgroundColor = _frkFocused ? [FRKTheme shared].cardFocused : FRKColorCard;
     self.layer.borderWidth = _frkFocused ? FRKP(3) : 0;
 }
 

@@ -116,7 +116,7 @@ NSString *FRKClockString(double seconds) {
     _barBack.layer.cornerRadius = FRKP(3);
     [_overlay addSubview:_barBack];
     _barFill = [[UIView alloc] initWithFrame:CGRectMake(x, s.height - FRKP(112), 0, FRKP(6))];
-    _barFill.backgroundColor = FRKColorAccent;
+    _barFill.backgroundColor = [FRKTheme shared].bar;
     _barFill.layer.cornerRadius = FRKP(3);
     [_overlay addSubview:_barFill];
     _barKnob = [[UIView alloc] initWithFrame:CGRectMake(0, 0, FRKP(16), FRKP(16))];

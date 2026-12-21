@@ -43,12 +43,42 @@ BOOL FRKReparent(void *clsSym, void *metaSym, const char *name, const char *supe
 
 // ---- theme & metrics ---------------------------------------------------------
 // All layout is authored for a 1280x720 canvas and scaled to the real interface.
+//
+// A theme is a set of colour roles, a focus style and fonts. Pick or generate one, change any property, and
+// install it after FRKRuntimeStart, before screens are built:
+//
+//   [FRKTheme use:[FRKTheme themeWithAccent:FRKRGB(0x2bb673)]];
+//
+// To add your own, write a method that starts from any of these. See docs/09-themes.md (with screenshots).
+typedef NS_ENUM(NSInteger, FRKFocusStyle) {
+    FRKFocusFill,           // focused rows are filled with the accent
+    FRKFocusOutline,        // stock Settings: dark fill, white outline, soft glow
+};
+
 @interface FRKTheme : NSObject
-+ (FRKTheme *)shared;
++ (FRKTheme *)shared;                           // the theme in use; jellyfinTheme until +use: is called
++ (void)use:(FRKTheme *)theme;                  // affects views built from now on
+
+// Every call returns a new theme that you may change.
++ (instancetype)jellyfinTheme;                  // JellyfinTV: near-black surfaces, Jellyfin blue. The default
++ (instancetype)settingsTheme;                  // stock Settings: black and white, outlined focus
++ (instancetype)themeWithAccent:(UIColor *)accent;          // neutral blue-black surfaces, like SendspinTV
++ (instancetype)tintedThemeWithAccent:(UIColor *)accent;    // surfaces tinted with the accent, like WireGuardTV
+
 @property (nonatomic, strong) UIColor *background, *card, *accent, *text, *dim;
+@property (nonatomic, strong) UIColor *bar;                 // fill of sliders, progress bars, toggles; nil = accent
+@property (nonatomic, strong) UIColor *cardFocused;         // focused form fields and sliders
+@property (nonatomic, strong) UIColor *accentText;          // the accent, readable as text on the background
+@property (nonatomic, strong) UIColor *focusText, *focusSecondary;  // title and value on a focused (filled) item
+@property (nonatomic, strong) UIColor *rowText, *secondary; // title and value of an unfocused row
+@property (nonatomic, strong) UIColor *border;              // outline of dialog cards
+@property (nonatomic, strong) UIColor *danger, *dangerText; // destructive button; destructive and error text
+@property (nonatomic, strong) UIColor *iconTile, *iconGlyph;    // icon tile of FRKListScreen, and what you draw in it
+@property (nonatomic) FRKFocusStyle focusStyle;             // rows (FRKRows, FRKMenu, FRKList) and FRKStyleFocus
 // Named fonts on purpose: the system UI font has no usable glyphs inside AppleTV.app on 8.4.x.
 @property (nonatomic, copy) NSString *regularFontName, *mediumFontName, *lightFontName;
 @property (nonatomic) CGFloat designHeight;     // 720
+- (void)useSettingsLook;                        // same as [FRKTheme use:[FRKTheme settingsTheme]]
 @end
 
 CGSize FRKScreenSize(void);
@@ -58,6 +88,11 @@ UIFont *FRKBoldFont(CGFloat size);
 UIFont *FRKLightFont(CGFloat size);
 UIColor *FRKRGB(uint32_t hex);
 UILabel *FRKLabel(UIFont *font, UIColor *color, NSInteger lines);
+// Draws the theme's row focus (focusStyle) on any view. NO clears it.
+void FRKStyleFocus(UIView *view, BOOL focused);
+// A shape layer for a glyph drawn in a 100x100 box, scaled (aspect fit, centered) into frame. The system
+// font has no usable symbol glyphs inside AppleTV.app, so draw them. Set fill/stroke on the result.
+CAShapeLayer *FRKGlyphLayer(CGRect frame, UIBezierPath *unitPath);
 
 #define FRKColorBG     ([FRKTheme shared].background)
 #define FRKColorCard   ([FRKTheme shared].card)

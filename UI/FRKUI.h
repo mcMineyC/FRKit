@@ -8,13 +8,14 @@
 //   FRKKeyboard   on-screen keyboard                          FRKPlayer     video player
 //   FRKPinPad     PIN entry                                   FRKAppliance  main-menu entry
 //   FRKTile       artwork tile
-//   FRKGrid       paged poster grid
+//   FRKGrid       paged poster grid                         FRKList       sectioned list, Settings-style screen
 
 #import "Core/FRKCore.h"
 #import "UI/FRKScreen.h"
 #import "UI/FRKImages.h"
 #import "UI/FRKRows.h"
 #import "UI/FRKMenu.h"
+#import "UI/FRKList.h"
 #import "UI/FRKKeyboard.h"
 #import "UI/FRKPinPad.h"
 #import "UI/FRKTile.h"
