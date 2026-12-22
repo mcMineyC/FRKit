@@ -195,6 +195,7 @@ static FRKKey FRKKeyForAction(int action) {
         }
         if (key == FRKKeyNone) return [super brEventAction:event];
 
+        if (value == 2 && key == FRKKeySelect) { [self frkKey:FRKKeySelectHold repeat:NO]; return YES; }    // repeating
         if (value != 1) {                       // key released
             if (key == _frkRepeatKey) [self frkStopRepeat];
             [self frkKeyUp:key];

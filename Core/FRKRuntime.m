@@ -15,6 +15,7 @@
     c.debugPrefix = appName.lowercaseString;
     c.imageCacheName = [appName stringByAppendingString:@"Images"];
     c.maxBootFailures = 3;
+    c.inhibitsNowPlaying = YES;
     return c;
 }
 
@@ -60,6 +61,21 @@ BRControllerStack *FRKApplicationStack(void) {
         id mgr = [BRC(BRApplicationStackManager) performSelector:@selector(singleton)];
         return [mgr performSelector:@selector(stack)];
     } @catch (NSException *e) { return nil; }
+}
+
+@interface NSObject (FRKWake)
+- (void)wakeDevice;
+- (void)_dismissScreenSaver:(id)arg;
+@end
+
+void FRKWake(void) {
+    @try {
+        id pm = [BRC(ATVPowerManagementObserver) singleton], saver = [BRC(ATVScreenSaverManager) singleton];
+        if ([pm respondsToSelector:@selector(wakeDevice)]) [pm wakeDevice];
+        // _updateActivity: only restarts the idle timer. A saver that is already up needs the dismiss (else a no-op).
+        if ([saver respondsToSelector:@selector(_dismissScreenSaver:)]) [saver _dismissScreenSaver:nil];
+        if ([saver respondsToSelector:@selector(_updateActivity:)]) [saver _updateActivity:nil];
+    } @catch (NSException *e) { FRKLog(@"wake: %@", e); }
 }
 
 // ---- re-parenting ------------------------------------------------------------
@@ -119,7 +135,7 @@ BOOL FRKRuntimeStart(FRKConfig *config, BOOL (^extra)(void)) {
     FRKImages.diskCacheName = config.imageCacheName;
     gPrevHandler = NSGetUncaughtExceptionHandler();
     NSSetUncaughtExceptionHandler(FRKUncaught);
-    if (ok) [FRKDebug start];
+    if (ok) { [FRKMediaCenter frkRegisterApp]; [FRKDebug start]; }
 
     Class a = objc_getClass("FRKAppliance"), s = objc_getClass("FRKScreen");
     FRKLog(@"loaded: ok=%d FRKAppliance<%s FRKScreen<%s os=%@", ok,
