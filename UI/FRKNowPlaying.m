@@ -171,12 +171,13 @@ static NSArray *FRKNowPlayingScreens(void) {
 }
 
 // ---- remote ----
+- (BOOL)frkWantsHold:(FRKKey)key { return key == FRKKeyPlayPause; }
 - (BOOL)frkWantsRepeat:(FRKKey)key { return [_view frkWantsRepeat:key]; }
 
 - (BOOL)frkKey:(FRKKey)key repeat:(BOOL)isRepeat {
     if ([super frkKey:key repeat:isRepeat] || [_view frkKey:key repeat:isRepeat]) return YES;
     if (key == FRKKeyMenu) { _byUser = YES; return NO; }        // pops
-    if (key == FRKKeySelectHold || key == FRKKeyDown) [self frkShowQueue];
+    if (key == FRKKeyPlayPauseHold || key == FRKKeyDown) [self frkShowQueue];
     return key != FRKKeyMenu;
 }
 

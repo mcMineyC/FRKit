@@ -40,7 +40,7 @@ s.frkOnText = ^(FRKScreen *screen, NSString *text) { };               // Bluetoo
 |---|---|
 | Build the view tree once | `screenWithBuild:`, `frkOnBuild`, or override `frkBuild` (call `super`) |
 | Appear / disappear | `frkOnAppear(first)`, `frkOnDisappear(final)`; `final` is YES when popped |
-| Remote keys | `frkOnKey(key, isRepeat)`; keys are `FRKKeyUp/Down/Left/Right/Select/Menu/PlayPause/SelectHold/Fwd/Rew` |
+| Remote keys | `frkOnKey(key, isRepeat)`; keys are `FRKKeyUp/Down/Left/Right/Select/Menu/PlayPause/SelectHold/Fwd/Rew`; `PlayPauseHold` if a subclass returns YES from `-frkWantsHold:` |
 | Key release | `frkOnKeyUp` |
 | Held-key repeat | the four arrows repeat while held (first repeat after 0.45 s, then every 0.11 s); change the set with `frkWantsRepeat` |
 | Typed text | `frkOnText` (Bluetooth keyboard or the iOS Remote app) |

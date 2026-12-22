@@ -225,7 +225,7 @@
     _backdrop.image = nil;
     _shownArt = nil;
     _tint.backgroundColor = FRKColorBG;
-    _hint.text = _frkHint ?: @"Hold Select: Options      Menu: Back";
+    _hint.text = _frkHint ?: @"Hold Play/Pause: Options      Menu: Back";
 }
 
 - (void)frkRenderArt:(FRKMediaStatus *)st {
@@ -320,7 +320,7 @@
     BOOL seek = [s can:FRKMediaSeek];
     if ([s can:FRKMediaNext]) [h addObject:seek ? @"◀︎ ▶︎ Previous / Next (hold to seek)" : @"◀︎ ▶︎ Previous / Next"];
     else if (seek) [h addObject:@"Hold ◀︎ ▶︎: Seek"];
-    if ([s can:FRKMediaSetVolume]) [h addObjectsFromArray:@[@"▲ ▼ Volume", @"Hold Select: Options"]];
+    if ([s can:FRKMediaSetVolume]) [h addObjectsFromArray:@[@"▲ ▼ Volume", @"Hold Play/Pause: Options"]];
     else [h addObject:@"▼︎ Queue & Options"];
     [h addObject:@"Menu: Back"];
     return [h componentsJoinedByString:@"      "];

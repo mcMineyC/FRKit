@@ -3,7 +3,7 @@
 // Artwork on the left; title, artist, album, a progress bar, where it comes from and what's up next on the right,
 // over a backdrop. It shows one source, of any app, and offers what that source can do:
 // Select / Play-Pause pause, a tap on Left/Right changes track and holding them seeks, Fwd/Rew skip, Up/Down set
-// the volume of a source that has one. Down (without a volume) or Select-hold opens the options: the other
+// the volume of a source that has one. Down (without a volume) or holding Play/Pause opens the options: the other
 // sources, opening the app that plays, shuffle, repeat, stop, and every queued song to jump to. Menu goes back.
 // FRKNowPlayingView is the same without the screen, to embed in yours.
 //

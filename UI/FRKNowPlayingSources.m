@@ -37,7 +37,7 @@
     [self.frkRoot addSubview:_rows];
     UILabel *hint = FRKLabel(FRKFont(15), FRKColorDim, 1);
     hint.textAlignment = NSTextAlignmentCenter;
-    hint.text = @"With several at once off, starting one source pauses the others.      Hold Select: Open the app      Menu: Back";
+    hint.text = @"With several at once off, starting one source pauses the others.      Hold Play/Pause: Open the app      Menu: Back";
     hint.frame = CGRectMake(FRKP(60), s.height - FRKP(50), s.width - FRKP(120), FRKP(20));
     [self.frkRoot addSubview:hint];
 }
@@ -99,6 +99,7 @@
     [self frkRefresh];
 }
 
+- (BOOL)frkWantsHold:(FRKKey)key { return key == FRKKeyPlayPause; }
 - (BOOL)frkWantsRepeat:(FRKKey)key { return key == FRKKeyUp || key == FRKKeyDown; }
 
 - (BOOL)frkKey:(FRKKey)key repeat:(BOOL)isRepeat {
@@ -121,7 +122,7 @@
             if (_frkOnChoose) _frkOnChoose(_focused);
             else [self frkPush:[[FRKNowPlaying alloc] initWithSource:_focused]];
             return YES;
-        case FRKKeySelectHold: [_sessions[i] openApp]; return YES;
+        case FRKKeyPlayPauseHold: [_sessions[i] openApp]; return YES;
         default: [_bars[i - _first] frkAudioKey:key repeat:isRepeat]; return YES;
     }
 }

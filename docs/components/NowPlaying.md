@@ -11,7 +11,7 @@ a backdrop. With more than one source, a line at the top names them all.
 | Select, Play/Pause | pause / play |
 | Left / Right | previous / next; hold to seek |
 | Up / Down | the source's volume, if it has one |
-| Down (source without a volume), Select held | options: sources, open the app that plays, shuffle, repeat, stop, and the queue to jump to |
+| Down (source without a volume), Play/Pause held | options: sources, open the app that plays, shuffle, repeat, stop, and the queue to jump to |
 | Menu | back; playback goes on |
 
 The screen can open by itself when something starts playing: see
@@ -33,7 +33,7 @@ The other way round, an app can put its own view into FRKit's screen: set `FRKMe
 every app's Now Playing while your source is shown, gets `-frkStart` and `-frkStop`, and is offered the keys first.
 
 `FRKNowPlayingSources` lists every source, each with its own controls: Up/Down choose one, Play/Pause and Left/Right
-act on it, Select opens it, holding Select opens its app. Below them are "Play Several Sources at Once" and "Pause All".
+act on it, Select opens it, holding Play/Pause opens its app. Below them are "Play Several Sources at Once" and "Pause All".
 
 `FRKNowBar` is a full-width strip for a home screen: artwork (square, or 16:9 for a video), a kicker line, title,
 subtitle, a time on the right, a progress bar, and a key hint while it has focus. It is a view, so the screen
