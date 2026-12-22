@@ -18,3 +18,7 @@
 @interface FRKAppliance : BRBaseAppliance
 + (FRKApplianceConfig *)frkConfig;
 @end
+
+// Brings this app to the front: back to its last screen if it is open, else its home screen
+// (FRKConfig.makeHomeScreen, or the appliance's root screen). A Now Playing screen in front goes away.
+void FRKOpenApp(void);

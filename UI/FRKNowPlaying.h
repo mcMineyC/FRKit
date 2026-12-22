@@ -3,14 +3,16 @@
 // Artwork on the left; title, artist, album, a progress bar, where it comes from and what's up next on the right,
 // over a backdrop. It shows one source, of any app, and offers what that source can do:
 // Select / Play-Pause pause, a tap on Left/Right changes track and holding them seeks, Fwd/Rew skip, Up/Down set
-// the volume of a source that has one. Down (without a volume) or Select-hold opens the options: the other
-// sources, playing several at once, shuffle, repeat, stop, and every queued song to jump to. Menu goes back.
+// the volume of a source that has one. Down (without a volume) or holding Play/Pause opens the options: the other
+// sources, opening the app that plays, shuffle, repeat, stop, and every queued song to jump to. Menu goes back.
+// FRKNowPlayingView is the same without the screen, to embed in yours.
 //
 // When its source ends the screen moves on to another one that is playing, or closes itself. When playback
 // failed it says why.
 
 #import "UI/FRKScreen.h"
 #import "Media/FRKAudioQueue.h"
+#import "UI/FRKNowPlayingView.h"
 
 @interface FRKNowPlaying : FRKScreen
 // identifier nil: whatever is playing on the box.
@@ -19,9 +21,13 @@
 // whatever is playing on the box.
 - (instancetype)initWithItems:(NSArray *)items index:(NSInteger)index shuffle:(BOOL)shuffle;
 
-// Brings Now Playing to the front of the Apple TV UI, showing this source. Reuses a Now Playing screen that is
-// already in front, whichever app it belongs to.
+// The user asked for it: brings Now Playing to the front of the Apple TV UI, showing this source. Reuses a Now
+// Playing screen that is already in front, whichever app it belongs to.
 + (void)frkPresentSource:(NSString *)identifier;
+// Something started playing by itself: the same, waking the screen, unless opening is inhibited now
+// (FRKMediaCenter.openingInhibitor). NO = it won't open. -[FRKMediaSource frkOpen] also asks the source first.
++ (BOOL)frkOpenSource:(NSString *)identifier;
++ (void)frkCloseSource:(NSString *)identifier;           // closes the Now Playing screens that show it
 
 @property (nonatomic, readonly, copy) NSString *frkSource;
 - (void)frkShowSource:(NSString *)identifier;

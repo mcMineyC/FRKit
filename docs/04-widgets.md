@@ -23,7 +23,7 @@ header, e.g. `#import "UI/FRKGrid.h"`.
 | `FRKPlayer` | `UI/FRKPlayer.h` | video player, controls can be hidden, subclass hooks for servers | [Player](components/Player.md) |
 | `FRKAudioQueue` | `Media/FRKAudioQueue.h` | background music queue: shuffle, repeat, skip, reports | [AudioQueue](components/AudioQueue.md) |
 | `FRKMediaCenter` | `Media/FRKMediaCenter.h` | what every app on the box is playing: publish, list, control | [MediaCenter](components/MediaCenter.md) |
-| `FRKNowPlaying`, `FRKNowPlayingSources`, `FRKNowBar` | `UI/FRKNowPlaying.h`, `UI/FRKNowPlayingSources.h`, `UI/FRKNowBar.h` | Now Playing screen for any source, the list of all sources, and the now-playing strip | [NowPlaying](components/NowPlaying.md) |
+| `FRKNowPlaying`, `FRKNowPlayingView`, `FRKNowPlayingSources`, `FRKNowBar` | `UI/FRKNowPlaying.h`, `UI/FRKNowPlayingView.h`, `UI/FRKNowPlayingSources.h`, `UI/FRKNowBar.h` | Now Playing screen for any source, the list of all sources, and the now-playing strip | [NowPlaying](components/NowPlaying.md) |
 | `FRKProfilePicker` | `UI/FRKProfilePicker.h` | "Who's watching?" profile tiles, drawn avatars | [ProfilePicker](components/ProfilePicker.md) |
 | `FRKDetailScreen` | `UI/FRKDetailScreen.h` | item page: artwork, text, button row | [Detail](components/Detail.md) |
 | `FRKCodeScreen` | `UI/FRKCodeScreen.h` | pairing-code sign-in that polls | [CodeScreen](components/CodeScreen.md) |

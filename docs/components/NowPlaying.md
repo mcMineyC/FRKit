@@ -1,4 +1,4 @@
-# FRKNowPlaying, FRKNowPlayingSources and FRKNowBar
+# FRKNowPlaying, FRKNowPlayingView, FRKNowPlayingSources and FRKNowBar
 
 The views of [FRKMediaCenter](MediaCenter.md). They work for any source of any app: an
 [FRKAudioQueue](AudioQueue.md), an [FRKPlayer](Player.md), or an app's own engine.
@@ -11,14 +11,29 @@ a backdrop. With more than one source, a line at the top names them all.
 | Select, Play/Pause | pause / play |
 | Left / Right | previous / next; hold to seek |
 | Up / Down | the source's volume, if it has one |
-| Down (source without a volume), Select held | options: sources, shuffle, repeat, stop, and the queue to jump to |
+| Down (source without a volume), Play/Pause held | options: sources, open the app that plays, shuffle, repeat, stop, and the queue to jump to |
 | Menu | back; playback goes on |
 
-When its source ends, the screen moves on to another source that is playing, or closes. When playback failed it says
+The screen can open by itself when something starts playing: see
+[Opening and closing](MediaCenter.md#opening-and-closing-now-playing). When its source ends, it moves on to another source that is playing, or closes. When playback failed it says
 why.
 
+`FRKNowPlayingView` is the content of that screen as a view, to embed in your own. Narrower than three quarters of the
+screen it is compact (artwork, three lines, progress, clear background):
+
+```objc
+nowPlaying = [[FRKNowPlayingView alloc] initWithFrame:CGRectMake(FRKP(80), FRKP(420), FRKP(480), FRKP(210))];
+nowPlaying.frkSource = source.identifier;              // empty while it has nothing to show
+[screen.frkRoot addSubview:nowPlaying];
+[nowPlaying frkStart];                                 // in -frkAppear:, and -frkStop in -frkDisappear:
+// To control it, forward keys while it has focus: -frkKey:repeat:, -frkKeyUp:, -frkWantsRepeat:
+```
+
+The other way round, an app can put its own view into FRKit's screen: set `FRKMediaSource.frkMakeView`. It is used in
+every app's Now Playing while your source is shown, gets `-frkStart` and `-frkStop`, and is offered the keys first.
+
 `FRKNowPlayingSources` lists every source, each with its own controls: Up/Down choose one, Play/Pause and Left/Right
-act on it, Select opens it. Below them are "Play Several Sources at Once" and "Pause All".
+act on it, Select opens it, holding Play/Pause opens its app. Below them are "Play Several Sources at Once" and "Pause All".
 
 `FRKNowBar` is a full-width strip for a home screen: artwork (square, or 16:9 for a video), a kicker line, title,
 subtitle, a time on the right, a progress bar, and a key hint while it has focus. It is a view, so the screen
@@ -59,4 +74,5 @@ if ([bar frkAudioKey:key repeat:isRepeat]) return YES; // Play/Pause pauses, Lef
 | Bar refresh | call `-frkShowAudioQueue` or `-frkShowSession:named:` from a 1 s timer and on `FRKMediaChanged` |
 
 JellyfinTV uses `FRKNowPlaying` as is and subclasses `FRKNowBar` to show the last video when no music plays.
-SendspinTV subclasses `FRKNowPlaying` for its empty text and opens it when a server starts playing.
+SendspinTV and BluetoothTV
+subclass `FRKNowPlaying` for its empty text, open it when music arrives, and embed the view in their own screens.

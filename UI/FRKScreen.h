@@ -8,6 +8,7 @@
 typedef NS_ENUM(NSInteger, FRKKey) {
     FRKKeyNone, FRKKeyUp, FRKKeyDown, FRKKeyLeft, FRKKeyRight, FRKKeySelect, FRKKeyMenu,
     FRKKeyPlayPause, FRKKeySelectHold, FRKKeyFwd, FRKKeyRew,
+    FRKKeyPlayPauseHold,            // only on screens whose -frkWantsHold: says so
 };
 
 @class FRKScreen;
@@ -34,6 +35,9 @@ typedef NS_ENUM(NSInteger, FRKKey) {
 - (void)frkKeyUp:(FRKKey)key;
 - (void)frkText:(NSString *)text;
 - (BOOL)frkWantsRepeat:(FRKKey)key;
+// YES for FRKKeyPlayPause: holding it gives FRKKeyPlayPauseHold, and a tap gives FRKKeyPlayPause when it is released
+// instead of when it is pressed. Default NO. Other keys are not supported.
+- (BOOL)frkWantsHold:(FRKKey)key;
 
 // Navigation and overlays.
 - (void)frkPush:(BRController *)screen;

@@ -18,6 +18,11 @@ void FRKLog(NSString *fmt, ...) NS_FORMAT_FUNCTION(1, 2);
 @property (nonatomic, copy) NSString *bootGuardPath;    // /var/mobile/Library/Caches/<appName>.boot
 @property (nonatomic, copy) NSString *debugPrefix;      // lowercased appName; files are Caches/<prefix>debug, <prefix>cmd ...
 @property (nonatomic, copy) NSString *imageCacheName;   // <appName>Images (disk cache folder of FRKImages)
+// While one of the app's screens is open, Now Playing doesn't open by itself, for any app. YES by default; may be
+// changed at any time. See FRKMediaCenter.openingInhibitor.
+@property (nonatomic) BOOL inhibitsNowPlaying;
+// The screen "Open <app>" in Now Playing pushes when the app isn't open; default the appliance's root screen.
+@property (nonatomic, copy) BRController *(^makeHomeScreen)(void);
 @property (nonatomic) NSInteger maxBootFailures;        // 3: loads that did not survive 30 s before the app disables itself
 + (instancetype)configWithAppName:(NSString *)appName;
 @end
@@ -33,6 +38,9 @@ BOOL FRKRuntimeReady(void);
 FRKConfig *FRKRuntimeConfig(void);
 NSBundle *FRKBundle(void);                      // the appliance bundle
 BRControllerStack *FRKApplicationStack(void);   // the stack of the Apple TV UI (may be nil)
+
+// Wakes the display and dismisses the screensaver.
+void FRKWake(void);
 
 // objc2 class layout: { isa, superclass, ... }. Overwrites the superclass of a class that is still
 // unrealized. Use through FRK_REPARENT(MyClass, BRSuperclass).

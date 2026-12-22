@@ -92,7 +92,7 @@ static UILabel *Cap(UIView *parent, NSString *text, CGRect frame) {
 
 static NSString *KeyName(FRKKey key) {
     static NSArray *names;
-    if (!names) names = @[@"None", @"Up", @"Down", @"Left", @"Right", @"Select", @"Menu", @"Play/Pause", @"Select hold", @"Fast forward", @"Rewind"];
+    if (!names) names = @[@"None", @"Up", @"Down", @"Left", @"Right", @"Select", @"Menu", @"Play/Pause", @"Select hold", @"Fast forward", @"Rewind", @"Play/Pause hold"];
     return key >= 0 && key < (FRKKey)names.count ? names[key] : @"?";
 }
 

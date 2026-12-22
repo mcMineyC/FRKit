@@ -43,7 +43,7 @@ static __weak FRKPlayer *gFRKActivePlayer;      // target of the debug `vframe` 
 - (void)dealloc {
     [_tick invalidate];
     [self frkTeardown];
-    if (_source) FRKAudioSessionRelease([self frkAudioOwner]);      // no-op after a normal shutdown
+    if (_source) { FRKAudioSessionRelease([self frkAudioOwner]); [FRKMediaCenter allowOpening:[self frkAudioOwner]]; }  // no-ops after a normal shutdown
     [_source frkRemove];
 }
 
@@ -145,6 +145,7 @@ static __weak FRKPlayer *gFRKActivePlayer;      // target of the debug `vframe` 
         gFRKActivePlayer = self;
         [self frkMakeSource];
         FRKAudioSessionHold([self frkAudioOwner]);
+        [FRKMediaCenter inhibitOpening:[self frkAudioOwner]];       // nothing opens over a video by itself
         _tick = [NSTimer scheduledTimerWithTimeInterval:0.5 target:self selector:@selector(frkTick) userInfo:nil repeats:YES];
         [self frkRegisterDebug];
         [self frkOpen];
@@ -329,6 +330,7 @@ static __weak FRKPlayer *gFRKActivePlayer;      // target of the debug `vframe` 
     [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(frkCommitSeek) object:nil];
     [self frkTeardown];
     FRKAudioSessionRelease([self frkAudioOwner]);
+    [FRKMediaCenter allowOpening:[self frkAudioOwner]];
     [_source frkRemove];
     if (_frkOnStop) _frkOnStop(self, pos);
 }

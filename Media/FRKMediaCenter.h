@@ -67,6 +67,21 @@ extern NSString *const FRKMediaChanged;     // main thread: a source of any app 
 @property (nonatomic, copy) FRKMediaStatus *(^frkStatus)(void);              // asked whenever it is shown; nil = nothing playing
 @property (nonatomic, copy) void (^frkCommand)(FRKMediaCommand command, double value);
 @property (nonatomic, copy) NSArray *(^frkQueue)(void);                      // optional: a line of text per queued track
+// Optional: a view of your own for the Now Playing screen (any app's), instead of FRKit's. It is told -frkStart and
+// -frkStop, and offered the keys through -frkKey:repeat: and -frkKeyUp: (as in FRKNowPlayingView), if it has them.
+@property (nonatomic, copy) UIView *(^frkMakeView)(CGRect frame);
+
+// ---- the Now Playing screen: FRKit opens and closes it ----
+// YES: it opens when this source starts to play, and again after a pause of frkReopenAfter seconds or when another
+// track starts from a pause. Not while opening is inhibited (see FRKMediaCenter). It closes when the source ends.
+@property (nonatomic) BOOL frkOpensNowPlaying;                               // default NO
+@property (nonatomic) NSTimeInterval frkReopenAfter;                         // default 10
+@property (nonatomic, copy) BOOL (^frkShouldOpen)(void);                     // asked first, e.g. a user setting; NO = don't
+@property (nonatomic, copy) void (^frkOnOpen)(void);                         // this source is on a Now Playing screen
+@property (nonatomic, copy) void (^frkOnClose)(BOOL byUser);                 // no longer; byUser: Menu was pressed
+- (BOOL)frkOpen;                                         // hint: worth showing now. NO = it won't open
+- (void)frkClose;                                        // hint: nothing worth showing any more
+
 // Call it on every change of track or play state (not for the position). The first call registers the source.
 - (void)frkChanged;
 - (void)frkRemove;                                       // for sources that go away; it may be published again
@@ -81,6 +96,8 @@ extern NSString *const FRKMediaChanged;     // main thread: a source of any app 
 - (BOOL)can:(FRKMediaCommand)command;
 - (BOOL)send:(FRKMediaCommand)command value:(double)value;   // NO when the source doesn't offer it
 - (BOOL)togglePause;
+- (void)openApp;                                         // brings the app that plays it to the front
+- (UIView *)makeView:(CGRect)frame;                      // the source's own view, or nil
 @end
 
 @interface FRKMediaCenter : NSObject
@@ -90,6 +107,18 @@ extern NSString *const FRKMediaChanged;     // main thread: a source of any app 
 + (void)pauseAllExcept:(NSString *)identifier;           // nil: every one
 // YES (default): sources play together. NO: starting one pauses the others. One setting for all apps, kept.
 @property (class, nonatomic) BOOL allowsSeveral;
+
+// ---- keeping Now Playing from opening by itself ----
+// Automatic: while a screen of an FRKit app is open, unless that app set FRKConfig.inhibitsNowPlaying to NO, and over
+// the stock video players. FRKPlayer always inhibits. For anything else, name an owner and let go when done.
+// What the user asks for always opens.
++ (void)inhibitOpening:(NSString *)owner;
++ (void)allowOpening:(NSString *)owner;
++ (NSString *)openingInhibitor;                          // why it wouldn't open now (for the log); nil = it would
+
+// For FRKit itself.
++ (void)frkRegisterApp;                                  // by FRKRuntimeStart
++ (void)frkScreenOf:(NSString *)identifier opened:(BOOL)opened byUser:(BOOL)byUser;
 @end
 
 // ---- the shared audio session ----------------------------------------------------

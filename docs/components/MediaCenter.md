@@ -47,6 +47,37 @@ for (FRKMediaSession *s in [FRKMediaCenter sessions]) NSLog(@"%@: %@", s.name, s
 
 A session is a snapshot: ask again on `FRKMediaChanged`, or from a timer for the position.
 
+## Opening and closing Now Playing
+
+FRKit opens and closes the screen; the app gives hints and is told what happened.
+
+```objc
+source.frkOpensNowPlaying = YES;                       // open when it starts to play, close when it ends
+source.frkReopenAfter = 60;                            // a shorter pause doesn't reopen it (default 10 s)
+source.frkShouldOpen = ^BOOL{ return settings.autoShow; };     // asked first
+source.frkOnOpen = ^{ ... };                           // on a Now Playing screen now, of any app
+source.frkOnClose = ^(BOOL byUser) { ... };            // no longer; byUser: Menu was pressed
+[source frkOpen];                                      // hint: worth showing now. NO = it won't open
+[source frkClose];                                     // hint: nothing worth showing any more
+```
+
+It never opens by itself while that is inhibited:
+
+| Inhibited | By |
+|---|---|
+| while a screen of any FRKit app is open | automatic; an app opts out with `FRKConfig.inhibitsNowPlaying = NO`, at any time |
+| while an `FRKPlayer` plays, or a stock video player is in front | automatic, always |
+| any other time | `[FRKMediaCenter inhibitOpening:@"myapp.game"]`, then `allowOpening:` with the same name |
+
+`FRKMediaCenter.openingInhibitor` says why it wouldn't open now. What the user asks for
+(`+[FRKNowPlaying frkPresentSource:]`, or pushing the screen) always opens. An app that is open can show the track in
+its own screen instead: see [FRKNowPlayingView](NowPlaying.md).
+
+## Opening the app that plays
+
+Now Playing's options have "Open <app>". It returns to the app's last screen if the app is open, or else pushes its
+home screen: `FRKConfig.makeHomeScreen`, by default the appliance's root screen. In code: `[session openApp]`.
+
 ## Several sources at once
 
 Sources are independent, and by default they play together. The user can turn that off (Now Playing, options,

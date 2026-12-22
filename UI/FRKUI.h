@@ -13,6 +13,7 @@
 //   FRKPinPad           PIN entry                                FRKDetailScreen   item page with buttons
 //   FRKTile             artwork tile                             FRKCodeScreen     pairing-code sign-in
 //   FRKGrid             paged poster grid                        FRKAppliance      main-menu entry
+//   FRKNowPlayingView   Now Playing, to embed in a screen
 //
 // Media/ (imported by FRKit.h) has the background music queue, FRKAudioQueue, and FRKMediaCenter: what every app
 // on the box is playing, which FRKNowPlaying, FRKNowPlayingSources and FRKNowBar show.
@@ -35,6 +36,7 @@
 #import "UI/FRKSlider.h"
 #import "UI/FRKDialog.h"
 #import "UI/FRKPlayer.h"
+#import "UI/FRKNowPlayingView.h"
 #import "UI/FRKNowPlaying.h"
 #import "UI/FRKNowBar.h"
 #import "UI/FRKNowPlayingSources.h"

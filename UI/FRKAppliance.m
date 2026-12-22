@@ -4,6 +4,7 @@
 #import "FRKit.h"
 
 @implementation FRKApplianceConfig
+- (FRKScreen *)frkRootScreen { return _makeRootScreen ? _makeRootScreen() : [[_rootScreenClass alloc] init]; }
 @end
 
 // ---- appliance info ----------------------------------------------------------
@@ -97,7 +98,7 @@
             id stack = FRKApplicationStack();
             if (cfg.rootScreenClass)
                 for (id c in [stack controllers]) if ([c isKindOfClass:cfg.rootScreenClass]) return;
-            FRKScreen *root = cfg.makeRootScreen ? cfg.makeRootScreen() : [[cfg.rootScreenClass alloc] init];
+            FRKScreen *root = [cfg frkRootScreen];
             if (root) [stack pushController:root];
         });
         return [[FRKScreen alloc] init];
@@ -108,3 +109,25 @@
 }
 
 @end
+
+void FRKOpenApp(void) {
+    BRControllerStack *stack = FRKApplicationStack();
+    NSArray *all = [[stack controllers] copy];
+    NSUInteger n = 0;               // up to the first Now Playing screen; what is above it belongs to it
+    while (n < all.count && ![all[n] respondsToSelector:@selector(frkShowSource:)]) n++;
+    const char *me = class_getImageName([FRKScreen class]);
+    for (NSUInteger i = n; i-- > 0; ) {
+        const char *its = class_getImageName([all[i] class]);
+        if (!its || strcmp(its, me) || [all[i] class] == [FRKScreen class]) continue;     // the latter: the menu placeholder
+        if ([stack peekController] != all[i]) [stack popToController:all[i]];
+        return;
+    }
+    FRKConfig *config = FRKRuntimeConfig();
+    Class appliance = [FRKBundle() principalClass];
+    BRController *home = config.makeHomeScreen ? config.makeHomeScreen()
+        : [appliance respondsToSelector:@selector(frkConfig)] ? [[appliance frkConfig] frkRootScreen] : nil;
+    if (!home) { FRKLog(@"open app: no home screen"); return; }
+    // Push first: BackRow animates one change of the top screen, and the rest goes unseen.
+    [stack pushController:home];
+    for (NSUInteger i = n; i < all.count; i++) [stack removeController:all[i]];
+}
