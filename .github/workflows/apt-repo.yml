@@ -1,12 +1,12 @@
 # Publish the apt repository to the `apt` branch, which the Apple TV reads through
 # https://raw.githubusercontent.com/mcMineyC/FRKit/apt/
 # It collects the .deb files from the latest releases of the apps in apps.txt, using build.sh; both
-# files live on that branch too. An app's release cannot start this workflow, so it runs every 6 hours; start it by hand to publish a new release right away.
+# files live on that branch too. An app's release cannot start this workflow, so it checks every 15 minutes, and pushes only when a package changed.
 name: Apt repository
 
 on:
   schedule:
-    - cron: '17 */6 * * *'
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 permissions:
