@@ -1,0 +1,7 @@
+# Apps in the apt repository, one owner/repo per line. Each one's latest GitHub release must have a .deb attached.
+# Only public repositories: the workflow's token cannot read private ones, and the packages become public.
+mcMineyC/JellyfinTV
+mcMineyC/BluetoothTV
+mcMineyC/SendspinTV
+mcMineyC/wireguard-tv
+mcMineyC/remote-tv
