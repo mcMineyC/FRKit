@@ -1,0 +1,44 @@
+# Publish the apt repository to the `apt` branch, which the Apple TV reads through
+# https://raw.githubusercontent.com/mcMineyC/FRKit/apt/
+# It collects the .deb files from the latest releases of the apps in apt/apps.txt. An app's release cannot start
+# this workflow, so it runs every 6 hours; start it by hand to publish a new release right away.
+name: Apt repository
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [apt/**, tools/build-apt-repo.sh, .github/workflows/apt-repo.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apt-repo
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y apt-utils
+      - run: bash tools/build-apt-repo.sh "$RUNNER_TEMP/repo"
+      # The branch is always one commit, so replaced packages do not pile up in the git history.
+      - name: Push to the apt branch
+        run: |
+          if git fetch -q --depth 1 origin apt 2>/dev/null &&
+             git show FETCH_HEAD:Packages | cmp -s - "$RUNNER_TEMP/repo/Packages"; then
+            echo "no package changed"; exit 0
+          fi
+          cd "$RUNNER_TEMP/repo"
+          git init -q -b apt
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m "Publish the apt repository"
+          git -c "http.extraheader=Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" \
+            push -q --force "https://github.com/$GITHUB_REPOSITORY.git" apt
