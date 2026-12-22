@@ -16,7 +16,6 @@ A source-level toolkit for building Apple TV 3 appliances (Apple TV Software 7.x
 | `framework.mk` | Only the toolkit's objects and flags, for a Makefile you want to keep |
 | `example/` | The gallery appliance: every component, one scene per feature. Also the template for a new app |
 | `tools/` | SDK setup, SSH helper, install, debug-channel driver, compile check, doc screenshots |
-| `apt/` | The apps in the [apt repository](#install-the-apps-with-apt) |
 | `docs/` | Full documentation; one page per component in `docs/components/` |
 
 Class and function prefix is `FRK`. Members of screen subclasses use `frk`, because a BackRow controller is a UIView with many private members.
@@ -79,7 +78,7 @@ echo 'deb https://raw.githubusercontent.com/mcMineyC/FRKit/apt/ /' > /etc/apt/so
 
 Then `apt-get install com.jellyfintv` (or `com.bluetoothtv`, `com.sendspintv`, `com.mcMineyC.wireguard-tv`, `com.mcMineyc.remote-tv`); `apt-get update && apt-get upgrade` updates them. The packages are not signed, so apt asks before it installs them. HTTPS needs current root certificates on the box: [Blackb0x--](https://github.com/regulad/Blackb0x--) installs them.
 
-An app appears here after its first GitHub release with a `.deb`; the list is [apt/apps.txt](apt/apps.txt).
+An app appears here after its first GitHub release with a `.deb`; the list is [apps.txt](https://github.com/mcMineyC/FRKit/blob/apt/apps.txt) on the `apt` branch.
 
 ## Requirements
 
