@@ -634,6 +634,52 @@ static FRKScreen *ScenePlayerNoControls(void) {
     return p;
 }
 
+// ---- FRKNowPlaying -------------------------------------------------------------
+// A made-up source, published the way an app with its own playback engine does it.
+
+static FRKMediaSource *DemoSource(void) {
+    static FRKMediaSource *source;
+    static BOOL paused;
+    static NSInteger track, volume = 40;
+    static NSTimeInterval startedAt;
+    if (source) return source;
+    startedAt = [NSDate timeIntervalSinceReferenceDate];
+    source = [[FRKMediaSource alloc] initWithKind:@"demo"];
+    source.frkStatus = ^FRKMediaStatus *{
+        FRKMediaStatus *s = [[FRKMediaStatus alloc] init];
+        s.info.title = [NSString stringWithFormat:@"Demo Track %ld", (long)track + 1];
+        s.info.artist = @"The Gallery";
+        s.info.album = @"Sources";
+        s.state = paused ? FRKMediaPaused : FRKMediaPlaying;
+        s.duration = 240;
+        s.position = fmod([NSDate timeIntervalSinceReferenceDate] - startedAt, s.duration);
+        s.index = track; s.count = 5;
+        s.volume = volume;
+        s.origin = @"From the FRKit gallery";
+        s.commands = FRKMediaMask(FRKMediaPlay) | FRKMediaMask(FRKMediaPause) | FRKMediaMask(FRKMediaNext) |
+                     FRKMediaMask(FRKMediaPrevious) | FRKMediaMask(FRKMediaSetVolume);
+        return s;
+    };
+    source.frkCommand = ^(FRKMediaCommand command, double value) {
+        if (command == FRKMediaPlay || command == FRKMediaPause) paused = command == FRKMediaPause;
+        else if (command == FRKMediaNext) track = (track + 1) % 5;
+        else if (command == FRKMediaPrevious) track = (track + 4) % 5;
+        else if (command == FRKMediaSetVolume) volume = (NSInteger)value;
+        [source frkChanged];
+    };
+    return source;
+}
+
+static FRKScreen *SceneNowPlaying(void) {
+    [DemoSource() frkChanged];                   // publishes it: other apps on the box see it too
+    return [[FRKNowPlaying alloc] initWithSource:DemoSource().identifier];
+}
+
+static FRKScreen *SceneNowPlayingSources(void) {
+    [DemoSource() frkChanged];
+    return [[FRKNowPlayingSources alloc] init];
+}
+
 // ---- registry ------------------------------------------------------------------
 
 static NSDictionary *S(NSString *sid, NSString *group, NSString *title, FRKScreen *(*fn)(void)) {
@@ -680,6 +726,8 @@ NSArray *GalleryScenes(void) {
             S(@"player-controls", @"FRKPlayer", @"With controls", ScenePlayerControls),
             S(@"player-paused", @"FRKPlayer", @"Resume point, paused", ScenePlayerPaused),
             S(@"player-nocontrols", @"FRKPlayer", @"Controls hidden", ScenePlayerNoControls),
+            S(@"now-playing", @"FRKNowPlaying", @"A published source", SceneNowPlaying),
+            S(@"now-playing-sources", @"FRKNowPlaying", @"Every app's sources", SceneNowPlayingSources),
         ];
     });
     return all;

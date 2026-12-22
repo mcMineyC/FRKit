@@ -33,6 +33,7 @@ FRKit/
   framework.mk       only the toolkit's objects and flags, for an existing Makefile
   Core/              BackRow header, runtime, theme, logging
   UI/                one header + source per component (see 04-widgets.md); FRKUI.h imports all
+  Media/             background music queue; the now-playing registry all apps share
   Net/               HTTP, WebSocket, reconnecting client, discovery
   Storage/           settings plist, JSON store
   Debug/             SSH debug channel

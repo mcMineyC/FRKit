@@ -6,9 +6,6 @@
 NSString *const FRKAudioQueueChanged = @"FRKAudioQueueChanged";
 static void *kFRKAudioCtx = &kFRKAudioCtx;
 
-@implementation FRKMediaInfo
-@end
-
 @implementation FRKAudioQueue {
     NSArray *_original;              // the queue in its unshuffled order
     NSMutableArray *_queue;
@@ -23,6 +20,7 @@ static void *kFRKAudioCtx = &kFRKAudioCtx;
     double _lastPos, _duration;
     BOOL _seekPending;
     double _seekTarget;
+    FRKMediaSource *_source;
 }
 
 + (FRKAudioQueue *)shared {
@@ -71,6 +69,68 @@ static void *kFRKAudioCtx = &kFRKAudioCtx;
 
 - (void)frkChanged {
     [[NSNotificationCenter defaultCenter] postNotificationName:FRKAudioQueueChanged object:self];
+    [[self frkSource] frkChanged];
+}
+
+// ---- FRKMediaCenter ----
+// Made on first use: the queue is usually configured before FRKRuntimeStart has set the app's name.
+- (FRKMediaSource *)frkSource {
+    if (_source) return _source;
+    __weak FRKAudioQueue *me = self;
+    _source = [[FRKMediaSource alloc] initWithKind:@"music"];
+    _source.frkStatus = ^FRKMediaStatus *{ return [me frkMediaStatus]; };
+    _source.frkCommand = ^(FRKMediaCommand command, double value) { [me frkMediaCommand:command value:value]; };
+    _source.frkQueue = ^NSArray *{
+        FRKAudioQueue *q = me;
+        NSMutableArray *lines = [NSMutableArray array];
+        for (id item in q.queue) [lines addObject:[q frkLineFor:item]];
+        return lines;
+    };
+    return _source;
+}
+
+- (NSString *)sourceIdentifier { return [self frkSource].identifier; }
+
+- (NSString *)frkLineFor:(id)item {
+    FRKMediaInfo *i = [self infoFor:item];
+    return i.artist.length ? [NSString stringWithFormat:@"%@  —  %@", i.title ?: @"", i.artist] : (i.title ?: @"");
+}
+
+- (FRKMediaStatus *)frkMediaStatus {
+    id cur = self.current;
+    if (!cur && !_error.length) return nil;
+    FRKMediaStatus *s = [[FRKMediaStatus alloc] init];
+    s.error = _error;
+    if (!cur) return s;                     // stopped by an error: Now Playing says why
+    s.info = [self infoFor:cur];
+    s.state = _paused ? FRKMediaPaused : self.loading ? FRKMediaLoading : FRKMediaPlaying;
+    s.position = self.position;
+    s.duration = _duration;
+    s.index = _index;
+    s.count = _queue.count;
+    s.shuffle = _shuffle;
+    s.repeat = _repeat;
+    id up = [self upNext];
+    if (up) s.upNext = [self frkLineFor:up];
+    s.commands = FRKMediaMask(FRKMediaPlay) | FRKMediaMask(FRKMediaPause) | FRKMediaMask(FRKMediaNext) | FRKMediaMask(FRKMediaPrevious) |
+                 FRKMediaMask(FRKMediaStop) | FRKMediaMask(FRKMediaSetShuffle) | FRKMediaMask(FRKMediaSetRepeat) | FRKMediaMask(FRKMediaJumpTo);
+    if (_started && _duration > 0) s.commands |= FRKMediaMask(FRKMediaSeek);
+    return s;
+}
+
+- (void)frkMediaCommand:(FRKMediaCommand)command value:(double)value {
+    switch (command) {
+        case FRKMediaPlay: [self resume]; break;
+        case FRKMediaPause: [self pause]; break;
+        case FRKMediaNext: [self next]; break;
+        case FRKMediaPrevious: [self previous]; break;
+        case FRKMediaStop: [self stop]; break;
+        case FRKMediaSeek: [self seekTo:value]; break;
+        case FRKMediaSetShuffle: self.shuffle = value != 0; break;
+        case FRKMediaSetRepeat: self.repeat = (FRKRepeat)value; break;
+        case FRKMediaJumpTo: [self jumpTo:(NSInteger)value]; break;
+        default: break;
+    }
 }
 
 - (void)frkEvent:(FRKAudioEvent)event {
@@ -178,7 +238,7 @@ static void *kFRKAudioCtx = &kFRKAudioCtx;
     _active = NO; _paused = NO; _started = NO; _seekPending = NO;
     _queue = nil; _original = nil; _index = 0;
     [_tick invalidate]; _tick = nil;
-    [[AVAudioSession sharedInstance] setActive:NO withOptions:AVAudioSessionSetActiveOptionNotifyOthersOnDeactivation error:NULL];
+    FRKAudioSessionRelease(self.sourceIdentifier);
     FRKLog(@"audio queue stopped");
     [self frkChanged];
 }
@@ -189,6 +249,16 @@ static void *kFRKAudioCtx = &kFRKAudioCtx;
     _paused = !_paused;
     if (_paused) [_player pause]; else [_player play];
     [self frkEvent:FRKAudioProgress];
+    [self frkChanged];
+}
+
+- (void)pause { if (!_paused) [self frkSetPaused:YES]; }
+- (void)resume { if (_paused) [self frkSetPaused:NO]; }
+
+- (void)frkSetPaused:(BOOL)paused {
+    if (!_active) return;
+    if (_started) { [self togglePause]; return; }
+    _paused = paused;                  // still loading: takes effect when the song is ready
     [self frkChanged];
 }
 
@@ -211,6 +281,7 @@ static void *kFRKAudioCtx = &kFRKAudioCtx;
 // ---- stream setup ----
 - (void)frkStartTrack {
     _attempt = 0;
+    _paused = NO;
     [self frkOpen];
 }
 
@@ -218,12 +289,8 @@ static void *kFRKAudioCtx = &kFRKAudioCtx;
     NSUInteger gen = ++_gen;
     id item = _queue[_index];
     [self frkTeardown];
-    if (!_active) {
-        NSError *e = nil;
-        [[AVAudioSession sharedInstance] setCategory:AVAudioSessionCategoryPlayback error:&e];
-        [[AVAudioSession sharedInstance] setActive:YES error:&e];
-    }
-    _active = YES; _started = NO; _ended = NO; _paused = NO; _seekPending = NO; _error = nil; _resolved = NO;
+    if (!_active) FRKAudioSessionHold(self.sourceIdentifier);
+    _active = YES; _started = NO; _ended = NO; _seekPending = NO; _error = nil; _resolved = NO;
     _duration = [self infoFor:item].duration;
     _lastPos = 0; _lastMoved = [NSDate timeIntervalSinceReferenceDate];
     if (!_tick) _tick = [NSTimer scheduledTimerWithTimeInterval:1 target:self selector:@selector(frkTick) userInfo:nil repeats:YES];
@@ -262,7 +329,7 @@ static void *kFRKAudioCtx = &kFRKAudioCtx;
             self->_error = nil;
             double d = CMTimeGetSeconds(self->_playerItem.duration);
             if (isfinite(d) && d > 1) self->_duration = d;
-            [self->_player play];
+            if (!self->_paused) [self->_player play];      // paused while it was loading
             [self frkEvent:FRKAudioStart];
             [self frkChanged];
         } else if (self->_playerItem.status == AVPlayerItemStatusFailed) {
@@ -302,7 +369,9 @@ static void *kFRKAudioCtx = &kFRKAudioCtx;
         return;
     }
     _index = (_index + 1) % (NSInteger)_queue.count;
+    BOOL paused = _paused;
     [self frkStartTrack];
+    _paused = paused;                  // a song that fails while paused must not start the next one
     _error = [message copy];           // frkOpen cleared it; Now Playing says why a song was skipped
     [self frkChanged];
 }

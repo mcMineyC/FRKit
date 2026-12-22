@@ -13,6 +13,7 @@ void FRKLog(NSString *fmt, ...) NS_FORMAT_FUNCTION(1, 2);
 @interface FRKConfig : NSObject
 // Short identifier, e.g. @"MyApp". Everything below derives from it unless set.
 @property (nonatomic, copy) NSString *appName;
+@property (nonatomic, copy) NSString *displayName;      // appName; how the app is called in Now Playing, e.g. @"My App"
 @property (nonatomic, copy) NSString *logPath;          // /var/mobile/Library/Logs/<appName>.log
 @property (nonatomic, copy) NSString *bootGuardPath;    // /var/mobile/Library/Caches/<appName>.boot
 @property (nonatomic, copy) NSString *debugPrefix;      // lowercased appName; files are Caches/<prefix>debug, <prefix>cmd ...

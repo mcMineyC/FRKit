@@ -6,15 +6,16 @@
 //   FRKList             list widget: sections, values, focus     FRKSlider         value slider
 //   FRKRows             FRKList with compact rows                FRKDialog         alert / confirm / form
 //   FRKBaseListScreen   title + list + footer screen             FRKPlayer         video player (subclassable)
-//   FRKMenu             ... centered, compact rows               FRKNowPlaying     music Now Playing screen
+//   FRKMenu             ... centered, compact rows               FRKNowPlaying     Now Playing screen
 //   FRKListScreen       ... stock Settings layout                FRKNowBar         now-playing strip
-//   FRKMediaListScreen  ... backdrop, artwork, rows              FRKProfilePicker  "Who's watching?" profiles
-//   FRKKeyboard         on-screen keyboard                       FRKDetailScreen   item page with buttons
-//   FRKPinPad           PIN entry                                FRKCodeScreen     pairing-code sign-in
-//   FRKTile             artwork tile                             FRKAppliance      main-menu entry
-//   FRKGrid             paged poster grid
+//   FRKMediaListScreen  ... backdrop, artwork, rows              FRKNowPlayingSources  every app's sources
+//   FRKKeyboard         on-screen keyboard                       FRKProfilePicker  "Who's watching?" profiles
+//   FRKPinPad           PIN entry                                FRKDetailScreen   item page with buttons
+//   FRKTile             artwork tile                             FRKCodeScreen     pairing-code sign-in
+//   FRKGrid             paged poster grid                        FRKAppliance      main-menu entry
 //
-// Media/FRKAudioQueue.h (imported by FRKit.h) is the background music queue FRKNowPlaying and FRKNowBar show.
+// Media/ (imported by FRKit.h) has the background music queue, FRKAudioQueue, and FRKMediaCenter: what every app
+// on the box is playing, which FRKNowPlaying, FRKNowPlayingSources and FRKNowBar show.
 
 #import "Core/FRKCore.h"
 #import "UI/FRKScreen.h"
@@ -36,6 +37,7 @@
 #import "UI/FRKPlayer.h"
 #import "UI/FRKNowPlaying.h"
 #import "UI/FRKNowBar.h"
+#import "UI/FRKNowPlayingSources.h"
 #import "UI/FRKProfilePicker.h"
 #import "UI/FRKDetailScreen.h"
 #import "UI/FRKCodeScreen.h"

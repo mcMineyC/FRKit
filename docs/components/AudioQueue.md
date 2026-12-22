@@ -2,8 +2,8 @@
 
 Background music that outlives screens. A queue of items played one after another on AVPlayer, with
 shuffle, repeat, previous/next, seeking, stall recovery, and skipping songs that won't play. It keeps
-playing while the user browses. [FRKNowPlaying and FRKNowBar](NowPlaying.md) show it. Stop it when a video
-starts.
+playing while the user browses. [FRKNowPlaying and FRKNowBar](NowPlaying.md) show it, and it publishes itself to
+[FRKMediaCenter](MediaCenter.md), so other apps can too. Stop it when a video starts.
 
 It knows nothing about your server. The items are any objects (your song records); three blocks connect it:
 
@@ -44,6 +44,7 @@ q.frkOnEvent = ^(FRKAudioQueue *queue, FRKAudioEvent event, Song *song) { [MySer
 | Queue | `-play:index:shuffle:` (index -1 with shuffle: random start), `-jumpTo:`, `-next`, `-previous` (restarts the song when more than 3 s in), `-stop` |
 | Modes | `shuffle` keeps the current song and shuffles the rest; turning it off restores the order. `repeat`: `FRKRepeatOff`, `FRKRepeatAll` (reshuffles at the wrap when shuffling), `FRKRepeatOne` |
 | State | `queue`, `index`, `current`, `active`, `paused`, `loading`, `position`, `duration`, `error` (why a song was skipped or playback stopped), `-upNext`, `-infoFor:` |
+| Pause | `-togglePause`, `-pause`, `-resume`; pausing a song that is still loading makes it wait when it is ready |
 | Changes | `FRKAudioQueueChanged` is posted on track, queue, mode and play-state changes |
 | Failures | a failed song is retried through the resolver when it said `retryable`; otherwise it is skipped. Three failures in a row (or the end of the queue) stop playback with `error` set |
 | Stall recovery | iOS 8's AVPlayer doesn't resume after a stall; the queue does. A stream that stops within 6 s of its end counts as finished |
