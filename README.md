@@ -76,7 +76,7 @@ On the Apple TV, as root, add the repository:
 echo 'deb https://raw.githubusercontent.com/mcMineyC/FRKit/apt/ /' > /etc/apt/sources.list.d/frkit.list && apt-get update
 ```
 
-Then `apt-get install com.jellyfintv` (or `com.bluetoothtv`, `com.sendspintv`, `com.mcMineyC.wireguard-tv`, `com.mcMineyc.remote-tv`); `apt-get update && apt-get upgrade` updates them. The packages are not signed, so apt asks before it installs them. HTTPS needs current root certificates on the box: [Blackb0x--](https://github.com/regulad/Blackb0x--) installs them.
+Then `apt-get install com.jellyfintv` (or `com.bluetoothtv`, `com.sendspintv`, `com.slintjellyfin`, `com.slintgallery`, `com.mcMineyC.wireguard-tv`, `com.mcMineyc.remote-tv`); `apt-get update && apt-get upgrade` updates them. The packages are not signed, so apt asks before it installs them. HTTPS needs current root certificates on the box: [Blackb0x--](https://github.com/regulad/Blackb0x--) installs them.
 
 An app appears here after its first GitHub release with a `.deb`; the list is [apps.txt](https://github.com/mcMineyC/FRKit/blob/apt/apps.txt) on the `apt` branch.
 
