@@ -1,0 +1,20 @@
+Architectures: iphoneos-arm
+Date: Tue, 22 Dec 2026 20:08:40 +0000
+Label: FRKit
+Origin: FRKit
+MD5Sum:
+ a1d177b2ef304452ed072c6621c99356             5031 Packages
+ b01d016bcf2b3a5ad8ee276056503d7c             2270 Packages.bz2
+ ca7936ec260d1acde582a54e85823471             2237 Packages.gz
+SHA1:
+ f918a49a25ff164c81a83271670b279905b941df             5031 Packages
+ 7433a00121f9e995d11672dd551f6c3906680891             2270 Packages.bz2
+ ffde57bfe4a2542de6e36f184c3afc401aed1a4b             2237 Packages.gz
+SHA256:
+ f1b495501358ec42a7a768eaa67816a74d7eb3a4ce5f9d713be3dc6597c16611             5031 Packages
+ c4759093d7bde82cb740e80d5aa4bde0ee1f3b17ae9781ffbbb735e25287672f             2270 Packages.bz2
+ 81d4d6d521e2fe274e5a6e0db0424cb90a2815cb5e42a7b479850800bb59ed0a             2237 Packages.gz
+SHA512:
+ e14b03f69229eea401db887c69b63e3f987550e99dbd9e152ce9286e4f6fcd6f823d9e21cc5fd9587e2ee98209e7c682cd94e8f50d4c3f01b8cd05bfe14c0995             5031 Packages
+ 57696ffcf22fac48acc457caf74995d5026feb636263dcae00a025a3bc52d89442defec5b27bcffd25c22a8d978154a303d72add17539d053dc00c440263465e             2270 Packages.bz2
+ e474edff2ca618089e8accb15c04a586496869c03d180d99ca90a6b260c879d945d35f2c5b984a8df96194ef477549a901812ac792f1864fe1b447bc607c33c9             2237 Packages.gz

@@ -1,0 +1,42 @@
+# Runs on every push to this branch, which the Apple TV reads as an apt repository through
+# https://raw.githubusercontent.com/mcMineyC/FRKit/apt/
+# It collects the .deb files from the latest releases of the apps in apps.txt and rebuilds the index with build.sh.
+# To publish a new app release without editing anything, push an empty commit (git commit --allow-empty).
+name: Publish apt repository
+
+on:
+  push:
+    branches: [apt]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apt-repo
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y apt-utils
+      - run: bash build.sh "$RUNNER_TEMP/repo"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      # The branch is replaced by one commit, so old packages do not pile up in the git history.
+      # The lease makes the push fail if the branch changed meanwhile; that newer push has its own run.
+      # A push made with the workflow's own token does not start another run.
+      - name: Replace the branch
+        run: |
+          if cmp -s Packages "$RUNNER_TEMP/repo/Packages"; then
+            echo "no package changed"; exit 0
+          fi
+          old="$(git rev-parse HEAD)"
+          rm -rf debs Packages Packages.gz Packages.bz2 Release
+          cp -R "$RUNNER_TEMP/repo/." .
+          git checkout -q --orphan publish
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m "Publish the apt repository"
+          git push -q --force-with-lease="$GITHUB_REF_NAME:$old" origin "HEAD:$GITHUB_REF_NAME"

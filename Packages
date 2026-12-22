@@ -1,0 +1,127 @@
+Package: com.bluetoothtv
+Architecture: iphoneos-arm
+Version: 1.0.0
+Priority: optional
+Section: Multimedia
+Maintainer: mcMineyC
+Installed-Size: 1552
+Depends: firmware (>= 8.0), firmware (<< 9.0), mobilesubstrate, bash, coreutils-bin, shell-cmds
+Filename: debs/BluetoothTV_1.0.0.deb
+Size: 697502
+MD5sum: ccbef170e5d99b9bb53a230e17c4f0bd
+SHA1: 28e18290762c3631cbdafa7b680ce3045ee1a658
+SHA256: 70bf7ddd3ba56beca7eb11c6eac22c03569c48e32fe20a3b4da49e9edddd378f
+SHA512: a7774fc9d5b5d921dcd825b0169280117629808efbe52be9b567f2236b2caf4e27662206144dfef0b53f0a3c8659a221a0fd1af54a1a9714e4447bc3e2f9e8cf
+Description: Bluetooth audio receiver for the Apple TV 3
+ Stream music from a phone or computer to the Apple TV over Bluetooth (A2DP), with a
+ Now Playing screen and device settings. Replaces Apple's Bluetooth service while installed;
+ removing the package restores it. For personal, non-commercial use only (BTstack license).
+Name: BluetoothTV
+
+Package: com.jellyfintv
+Architecture: iphoneos-arm
+Version: 1.0.0
+Priority: optional
+Section: Multimedia
+Maintainer: mcMineyC
+Installed-Size: 1596
+Depends: firmware (>= 8.0), firmware (<< 9.0)
+Filename: debs/JellyfinTV_1.0.0.deb
+Size: 1056860
+MD5sum: aab4a9b638476e42645644e336f6d60f
+SHA1: fa95ed4d0bfdca53520a2215e01c923feb72ce01
+SHA256: 7136476485687fc1b2bead78efd73632505fbe1bda3df2716b5a5819674e30bd
+SHA512: 966f0d387a1eb5d00dd6f7e7f03765611ac164be221929315c7e4a311525732615c5e5e34c49dc72e39a219e063aca5680a70d7242865404e775dc6ea2f6daf2
+Description: Jellyfin client for the Apple TV 3
+ Browse and play a Jellyfin server's movies, shows and music on a jailbroken Apple TV 3.
+Name: JellyfinTV
+
+Package: com.mcMineyc.remote-tv
+Architecture: iphoneos-arm
+Version: 1.0.0
+Priority: optional
+Section: net
+Maintainer: RemoteTV contributors <noreply@github.com>
+Installed-Size: 104
+Depends: ldid
+Filename: debs/RemoteTV_1.0.0.deb
+Size: 29462
+MD5sum: a6630937dd549dd3f2a0a3722ee4c21c
+SHA1: 9e9a7dd88d6dbcfd37d60f348d1c9cbc5fb7a69c
+SHA256: f4fc66b08c506c56fe3582e4a2c2d2fc1e9e142bba3378bd41d13d5eb3ff4e3c
+SHA512: 0c86a151d529cc46906617624f5f84e6bdacf78d096c18299eaf3e7b6b7b027684b57a59d6168e5e7b996cb7cb29ba6c10fe86715b6bdc9400300165af0b1a5f
+Description: WebSocket remote control daemon for JellyfinTV on Apple TV 3
+ Hosts a remote-control page and dispatches input through JellyfinTV's debug channel.
+Name: RemoteTV
+
+Package: com.sendspintv
+Architecture: iphoneos-arm
+Version: 1.0.0
+Priority: optional
+Section: Multimedia
+Maintainer: mcMineyC
+Installed-Size: 1632
+Depends: firmware (>= 8.0), firmware (<< 9.0)
+Filename: debs/SendspinTV_1.0.0.deb
+Size: 1080180
+MD5sum: 932e72fdfef6dd3c856b08a0f2feefcc
+SHA1: dac8a1f5c50cb7647c6e869f4b303a67a9c4058e
+SHA256: d46b56851914873c892cf30bc22934918742487036dce9adbc9d418d5849b48f
+SHA512: d80729aba3b9d5cded54b95cee2c78096bed1522175fcbfd10739b570212458a138b0603735824cba8b9eec77bb80bd9fa803a81f9f9f79b6ee42bb30274f62e
+Description: Sendspin player for the Apple TV 3
+ Makes a jailbroken Apple TV 3 a synchronized music player for Music Assistant.
+Name: SendspinTV
+
+Package: com.slintgallery
+Architecture: iphoneos-arm
+Version: 0.0.0
+Priority: optional
+Section: Multimedia
+Maintainer: mcMineyC
+Installed-Size: 10852
+Depends: firmware (>= 8.0), firmware (<< 9.0)
+Filename: debs/SlintGallery_0.0.0.deb
+Size: 5710800
+MD5sum: 7f633eb6831f92fb7d889429698c8342
+SHA1: 5516cc66c373740d0cc1cd5b6b37f1206f7983fd
+SHA256: 693751e8012bf7e8dcce43e6235e338f8338c29e2313f044dbc360d194ab5fdd
+SHA512: 0c6ef825ed31684221a7c7a8b9746eace89f4fc303d485d7b33223e97b17d39b37f697bccf1aa1ac73de99a6841979e78c17f6b07c3bb90277a808a77aeaab91
+Description: Gallery of the SlintTV components for the Apple TV 3
+Name: SlintGallery
+
+Package: com.slintjellyfin
+Architecture: iphoneos-arm
+Version: 0.0.0
+Priority: optional
+Section: Multimedia
+Maintainer: mcMineyC
+Installed-Size: 11784
+Depends: firmware (>= 8.0), firmware (<< 9.0)
+Filename: debs/SlintJellyfin_0.0.0.deb
+Size: 6102192
+MD5sum: 7d9b2f4e60aa92a61ab9f8f8ba98c7e0
+SHA1: 6b3d6c459378b926110d129afd8ebf532f100c6f
+SHA256: a3408eff7c1dcddfd0fad20f84e9644ba6d772b5692c95755bda2deddc9488d3
+SHA512: 660dcdc896a2ea3daddbe2c06f8230e8986e18df23cf66bda1d7e11d8b7b5a0c9131a5dd97cc60ee5aac16bf834a07fe6d2c2b0b244d84faa9bc331931b4b4bf
+Description: Jellyfin client for the Apple TV 3, made with Slint
+Name: SlintJellyfin
+
+Package: com.mcMineyC.wireguard-tv
+Architecture: iphoneos-arm
+Version: 1.0.0
+Priority: optional
+Section: net
+Maintainer: WireGuard TV contributors <noreply@github.com>
+Installed-Size: 11548
+Depends: ldid
+Suggests: dnsmasq
+Filename: debs/WireGuardTV_1.0.0.deb
+Size: 4699796
+MD5sum: 1e1f1d41356d8191b174583512c2a570
+SHA1: 2d7322b21765285c5238d95e05375eda90306ace
+SHA256: cbb047914cd5c901acc2f344cbce3d16e8d2c2556abada57a8a407d3194a27e9
+SHA512: 75e266229460b6e7d1f1cae2ceaed27140050790c60d5b2f5877420466f8a9bd599b188c317b20323366c5906042928145853e7b4213a9771d5a28731003ca6f
+Description: WireGuard client and pairing portal for Apple TV 3
+ IPv4 router mode forwards selected LAN traffic through a verified tunnel.
+Name: WireGuardTV
+
