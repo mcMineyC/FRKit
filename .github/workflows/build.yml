@@ -29,3 +29,6 @@ jobs:
 
       - name: Build the example appliance
         run: make -C example
+
+      - name: Pack it as a .deb
+        run: make -C example deb VERSION=0.0.0-dev
