@@ -17,8 +17,11 @@
 #                fetches it there first; an existing folder or symlink is used as it is.
 #   APP_CFLAGS   extra compiler flags
 #   APP_LDFLAGS  extra linker flags (more frameworks, libraries)
+#   DEB_PACKAGE, DEB_DESCRIPTION, DEB_MAINTAINER, DEB_DEPENDS
+#                for `make deb`; see tools/make-deb.sh for the defaults
+#   DEB_DIR      where `make deb` puts the package (default out)
 #
-# Targets: all (default), sdk, install IP=..., uninstall IP=..., log IP=..., clean.
+# Targets: all (default), sdk, install IP=..., uninstall IP=..., log IP=..., deb VERSION=1.2.0, clean.
 # Add your own targets after the include; `all` stays the default.
 # Needs the Xcode Command Line Tools and ldid (brew install ldid).
 
@@ -86,7 +89,16 @@ log:
 	@test -n "$(IP)" || (echo "usage: make log IP=<apple tv address>"; exit 1)
 	$(ATV) $(IP) 'tail -n 200 -f /var/mobile/Library/Logs/$(NAME).log'
 
+DEB_DIR ?= out
+deb: export DEB_PACKAGE := $(DEB_PACKAGE)
+deb: export DEB_DESCRIPTION := $(DEB_DESCRIPTION)
+deb: export DEB_MAINTAINER := $(DEB_MAINTAINER)
+deb: export DEB_DEPENDS := $(DEB_DEPENDS)
+deb: $(BUNDLE)
+	@test -n "$(VERSION)" || (echo "usage: make deb VERSION=1.2.0"; exit 1)
+	bash $(FRK_DIR)/tools/make-deb.sh $(BUNDLE) $(VERSION) $(DEB_DIR)
+
 clean:
 	rm -rf $(BUILD_DIR)
 
-.PHONY: all sdk install uninstall log clean
+.PHONY: all sdk install uninstall log deb clean

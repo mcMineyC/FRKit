@@ -1,0 +1,75 @@
+# Reusable release workflow for apps built with FRKit. In the app's repository, .github/workflows/release.yml:
+#
+#   name: Release .deb
+#   on:
+#     push:
+#       tags: ['v[0-9]*']
+#     workflow_dispatch:
+#   permissions:
+#     contents: write
+#   jobs:
+#     deb:
+#       uses: mcMineyC/FRKit/.github/workflows/release-appliance.yml@main
+#
+# Push a version tag (git tag v1.2.0 && git push origin v1.2.0): it runs `make deb` and attaches the .deb to a GitHub
+# release. A tag with a suffix (v1.2.0-beta1) becomes a prerelease. A run without a tag only builds, and keeps the .deb
+# as an artifact.
+name: Release an appliance
+
+on:
+  workflow_call:
+    inputs:
+      apps:
+        description: Folders with an appliance Makefile, separated by spaces
+        type: string
+        default: .
+      frkit:
+        description: Path of the FRKit submodule
+        type: string
+        default: FRKit
+      setup:
+        description: Shell commands to run before the build, such as a toolchain install or tests
+        type: string
+        default: ''
+
+jobs:
+  deb:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      TAG: ${{ github.ref_type == 'tag' && github.ref_name || '0.0.0-dev' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/cache@v4
+        with:
+          path: ${{ inputs.frkit }}/vendor/sdk
+          key: sdk-${{ hashFiles(format('{0}/tools/setup-sdk.sh', inputs.frkit)) }}
+      - run: brew install ldid
+      - name: Setup
+        if: inputs.setup != ''
+        run: ${{ inputs.setup }}
+      - name: Build the packages
+        env:
+          APPS: ${{ inputs.apps }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/debs"
+          for app in $APPS; do make -C "$app" deb VERSION="$TAG" DEB_DIR="$RUNNER_TEMP/debs"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb
+          path: ${{ runner.temp }}/debs/*.deb
+          if-no-files-found: error
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$RUNNER_TEMP"/debs/*.deb --clobber
+          else
+            flags=(--verify-tag --generate-notes --title "${GITHUB_REPOSITORY#*/} $TAG")
+            case "$TAG" in *-*) flags+=(--prerelease) ;; esac
+            gh release create "$TAG" "$RUNNER_TEMP"/debs/*.deb "${flags[@]}"
+          fi

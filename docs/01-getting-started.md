@@ -43,6 +43,7 @@ It builds every `src/*.m` together with the toolkit into `build/MyApp.frapplianc
 | `make` | build the bundle |
 | `make sdk` | fetch and patch the iOS 9.3 SDK into `FRKit/vendor/sdk` (`make` also does this when the SDK is missing) |
 | `make install IP=<ip>` | copy it to the Apple TV, install `Resources/AppIcon.png` as the main-menu icon, restart the UI |
+| `make deb VERSION=1.2.0` | pack the app as `out/<NAME>_1.2.0.deb`, for `dpkg -i` or an apt repository |
 | `make log IP=<ip>` | follow `/var/mobile/Library/Logs/<NAME>.log` |
 | `make uninstall IP=<ip>` | remove it and restart the UI |
 | `make clean` | delete `build/` |
@@ -159,3 +160,25 @@ Check out the submodule, cache the SDK, then build:
 ```
 
 `make` fetches the SDK only on a cache miss.
+
+### Releases
+
+FRKit has a reusable workflow that builds a `.deb` for each version tag and attaches it to a GitHub release. Add
+`.github/workflows/release.yml` to the app:
+
+```yaml
+name: Release .deb
+on:
+  push:
+    tags: ['v[0-9]*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deb:
+    uses: mcMineyC/FRKit/.github/workflows/release-appliance.yml@main
+```
+
+Then `git tag v1.2.0 && git push origin v1.2.0`. A suffix (`v1.2.0-beta1`) makes it a prerelease. Set `DEB_DESCRIPTION`
+in the Makefile; `DEB_PACKAGE` defaults to `com.<name>`. The workflow's inputs `apps`, `frkit` and `setup` are for
+repositories with several apps, another submodule path, or steps before the build.
