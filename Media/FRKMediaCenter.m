@@ -3,7 +3,8 @@
 // It is a dictionary hung on [NSProcessInfo processInfo] under a selector, because selectors are
 // the one thing every copy of FRKit in the process agrees on. Its contents (keep these stable):
 //   sources   {identifier: entry}; main thread
-//   settings  {several: NSNumber BOOL, inhibitors: set of owners, apps: {path of the app's binary: app}}; main thread
+//   settings  {several: NSNumber BOOL, inhibitors: set of owners, shortcut: NSNumber BOOL (a copy of
+//             FRKit has installed the Play/Pause shortcut), apps: {path of the app's binary: app}}; main thread
 //   holders   set of audio session owners; any thread, inside @synchronized (holders)
 // An app: name NSString, inhibits NSNumber *(^)(void) (BOOL: Now Playing doesn't open while the app is open).
 // An entry:
@@ -263,6 +264,50 @@ static NSString *FRKBinaryOf(Class cls) { const char *p = class_getImageName(cls
     NSNumber *(^inhibits)(void) = ^NSNumber *{ return @(FRKRuntimeConfig().inhibitsNowPlaying); };
     FRKSetting(@"apps", [NSMutableDictionary class])[FRKBinaryOf(self)] =
         @{@"name": FRKRuntimeConfig().displayName ?: @"", @"inhibits": [inhibits copy]};
+    [self frkInstallShortcut];
+}
+
+// ---- holding Play/Pause anywhere opens Now Playing ----
+// By class name: the player may be a stock one, or another app's copy of FRKPlayer.
+static BOOL FRKIsVideoScreen(id controller) {
+    NSString *name = NSStringFromClass([controller class]);
+    for (NSString *w in @[@"Player", @"Video", @"Movie"]) if ([name rangeOfString:w].location != NSNotFound) return YES;
+    return NO;
+}
+
+// NO: the screen in front gets the key.
+static BOOL FRKShortcutApplies(void) {
+    id top = [FRKApplicationStack() peekController];
+    if (!top || FRKIsVideoScreen(top) || [top respondsToSelector:@selector(frkShowSource:)]) return NO;
+    return !([top respondsToSelector:@selector(frkWantsHold:)] && [top frkWantsHold:FRKKeyPlayPause]);
+}
+
+// Every remote event goes through -[BRApplication postEvent:]. Hooked once per process, by the first app that loads.
++ (void)frkInstallShortcut {
+    NSMutableDictionary *settings = FRKRegistry()[@"settings"];
+    if ([settings[@"shortcut"] boolValue]) return;
+    SEL sel = @selector(postEvent:);
+    Method method = class_getInstanceMethod(BRC(BRApplication), sel);
+    if (!method) { FRKLog(@"now playing: no postEvent:, so no shortcut"); return; }
+    settings[@"shortcut"] = @YES;
+    void (*original)(id, SEL, id) = (void (*)(id, SEL, id))method_getImplementation(method);
+    __block BOOL taken = NO;            // the press was ours, so the release is too
+    method_setImplementation(method, imp_implementationWithBlock(^(id app, BREvent *event) {
+        @try {
+            if ([NSThread isMainThread] && [event remoteAction] == kBRPlayPauseHold) {
+                if ([event value] == 1) {
+                    taken = FRKShortcutApplies();
+                    // Later, not in the middle of an event.
+                    if (taken) dispatch_async(dispatch_get_main_queue(), ^{
+                        @try { FRKWake(); [FRKNowPlaying frkPresent]; }
+                        @catch (NSException *e) { FRKLog(@"now playing: shortcut failed: %@ %@", e, e.callStackSymbols); }
+                    });
+                }
+                if (taken) return;
+            }
+        } @catch (NSException *e) { FRKLog(@"now playing: shortcut: %@", e); }
+        original(app, sel, event);
+    }));
 }
 
 + (void)inhibitOpening:(NSString *)owner { [(NSMutableSet *)FRKSetting(@"inhibitors", [NSMutableSet class]) addObject:owner]; }
@@ -279,10 +324,8 @@ static NSString *FRKBinaryOf(Class cls) { const char *p = class_getImageName(cls
         NSNumber *(^inhibits)(void) = app[@"inhibits"];
         if (inhibits && [inhibits() boolValue]) return [app[@"name"] stringByAppendingString:@" is open"];
     }
-    NSString *top = NSStringFromClass([stack.lastObject class]);
-    for (NSString *w in @[@"Player", @"Video", @"Movie"])
-        if ([top rangeOfString:w].location != NSNotFound) return [top stringByAppendingString:@" is in front"];
-    return nil;
+    id top = stack.lastObject;
+    return FRKIsVideoScreen(top) ? [NSStringFromClass([top class]) stringByAppendingString:@" is in front"] : nil;
 }
 
 + (void)frkScreenOf:(NSString *)identifier opened:(BOOL)opened byUser:(BOOL)byUser {

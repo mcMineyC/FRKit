@@ -104,6 +104,7 @@ FRK_STUB(BRBaseAppliance)
 typedef NS_ENUM(int, BRRemoteAction) {
     kBRMenu = 1, kBRMenuHold = 2, kBRUp = 3, kBRDown = 4, kBRSelect = 5,
     kBRLeft = 6, kBRRight = 7, kBRRewind2 = 8, kBRFastFwd2 = 9, kBRPlayPause = 10,
+    kBRPlayPauseHold = 11,      // sent after 0.5 s, instead of kBRPlayPause; value 0 when released
     kBRPageUp = 13, kBRPageDown = 14, kBRPause = 15, kBRPlay2 = 16, kBRStop = 17,
     kBRFastFwd = 18, kBRRewind = 19, kBRSkipFwd = 20, kBRSkipBack = 21,
     kBRSelectHold = 22, kBRKeyPress = 47, kBRKeyPress42 = 48,

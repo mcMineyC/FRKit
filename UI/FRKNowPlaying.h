@@ -24,6 +24,9 @@
 // The user asked for it: brings Now Playing to the front of the Apple TV UI, showing this source. Reuses a Now
 // Playing screen that is already in front, whichever app it belongs to.
 + (void)frkPresentSource:(NSString *)identifier;
+// The same for whatever is playing on the box; goes back to a Now Playing screen that is already open. Holding
+// Play/Pause anywhere in the Apple TV UI does this (see docs/components/NowPlaying.md).
++ (void)frkPresent;
 // Something started playing by itself: the same, waking the screen, unless opening is inhibited now
 // (FRKMediaCenter.openingInhibitor). NO = it won't open. -[FRKMediaSource frkOpen] also asks the source first.
 + (BOOL)frkOpenSource:(NSString *)identifier;

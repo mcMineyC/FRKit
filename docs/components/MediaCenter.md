@@ -70,7 +70,7 @@ It never opens by itself while that is inhibited:
 | any other time | `[FRKMediaCenter inhibitOpening:@"myapp.game"]`, then `allowOpening:` with the same name |
 
 `FRKMediaCenter.openingInhibitor` says why it wouldn't open now. What the user asks for
-(`+[FRKNowPlaying frkPresentSource:]`, or pushing the screen) always opens. An app that is open can show the track in
+(holding Play/Pause, `+[FRKNowPlaying frkPresentSource:]`, or pushing the screen) always opens. An app that is open can show the track in
 its own screen instead: see [FRKNowPlayingView](NowPlaying.md).
 
 ## Opening the app that plays
