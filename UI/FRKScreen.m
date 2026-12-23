@@ -16,8 +16,6 @@ void FRKToastNext(NSString *text) { gPendingToast = [text copy]; gPendingToastAt
     NSTimer *_frkRepeatTimer;
     FRKKey _frkRepeatKey;
     int _frkRepeatCount;
-    NSTimer *_frkHoldTimer;         // running: the key is down, and it is not a hold yet
-    BOOL _frkHoldUnsure;            // see -frkHoldFire
 }
 
 + (instancetype)screenWithBuild:(void (^)(FRKScreen *))build {
@@ -115,14 +113,12 @@ void FRKToastNext(NSString *text) { gPendingToast = [text copy]; gPendingToastAt
 
 - (void)wasBuried {
     [self frkStopRepeat];
-    [self frkStopHold];
     @try { [self frkDisappear:NO]; } @catch (NSException *e) { FRKLog(@"disappear %@: %@", [self class], e); }
     [super wasBuried];
 }
 
 - (void)wasPopped {
     [self frkStopRepeat];
-    [self frkStopHold];
     _frkOnStack = NO;
     @try { [self frkDisappear:YES]; } @catch (NSException *e) { FRKLog(@"disappear %@: %@", [self class], e); }
     [super wasPopped];
@@ -165,42 +161,7 @@ static FRKKey FRKKeyForAction(int action) {
     }
 }
 
-// ---- holding Play/Pause ----
-// The remote sends arrows as a press and a release, but Select as a press alone. If a remote does that for
-// Play/Pause too, a tap looks like a hold that never ends. So until a release has been seen, a long press counts as a
-// tap; when its release arrives after all, that tap is taken back and it becomes the hold it was.
-static BOOL gHoldReleases;
-
 - (BOOL)frkWantsHold:(FRKKey)key { return NO; }
-
-// YES: the event is dealt with.
-- (BOOL)frkHoldEvent:(int)value {
-    if (value == 1) {
-        [self frkStopHold];
-        _frkHoldTimer = [NSTimer scheduledTimerWithTimeInterval:0.6 target:self selector:@selector(frkHoldFire) userInfo:nil repeats:NO];
-        return YES;
-    }
-    BOOL down = _frkHoldTimer != nil, unsure = _frkHoldUnsure;
-    [self frkStopHold];
-    if (value == 0) gHoldReleases = YES;
-    if (unsure) [self frkKey:FRKKeyPlayPause repeat:NO];                    // take the tap back
-    if (unsure || (down && value == 2)) [self frkKey:FRKKeyPlayPauseHold repeat:NO];     // 2: the remote says it is held
-    else if (down) [self frkKey:FRKKeyPlayPause repeat:NO];
-    return YES;
-}
-
-- (void)frkHoldFire {
-    [self frkStopHold];
-    _frkHoldUnsure = !gHoldReleases;
-    @try { [self frkKey:gHoldReleases ? FRKKeyPlayPauseHold : FRKKeyPlayPause repeat:NO]; }
-    @catch (NSException *e) { FRKLog(@"key hold: %@", e); }
-}
-
-- (void)frkStopHold {
-    [_frkHoldTimer invalidate];
-    _frkHoldTimer = nil;
-    _frkHoldUnsure = NO;
-}
 
 - (void)frkStopRepeat {
     [_frkRepeatTimer invalidate];
@@ -234,10 +195,14 @@ static BOOL gHoldReleases;
             }
             return [super brEventAction:event];
         }
+        // The Apple TV remote's own event for a hold: a press after 0.5 s, then a release. No kBRPlayPause comes with it.
+        if (action == kBRPlayPauseHold && [self frkWantsHold:FRKKeyPlayPause]) {
+            [self frkStopRepeat];
+            if (value == 1) [self frkKey:FRKKeyPlayPauseHold repeat:NO];
+            return YES;
+        }
         if (key == FRKKeyNone) return [super brEventAction:event];
 
-        if (key == FRKKeyPlayPause && [self frkWantsHold:key]) { [self frkStopRepeat]; return [self frkHoldEvent:value]; }
-        [self frkStopHold];
         if (value != 1) {                       // key released
             if (key == _frkRepeatKey) [self frkStopRepeat];
             [self frkKeyUp:key];
@@ -310,7 +275,6 @@ static BOOL gHoldReleases;
 
 - (void)dealloc {
     [_frkRepeatTimer invalidate];
-    [_frkHoldTimer invalidate];
     [NSObject cancelPreviousPerformRequestsWithTarget:self];
 }
 

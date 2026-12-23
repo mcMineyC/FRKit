@@ -14,6 +14,10 @@ a backdrop. With more than one source, a line at the top names them all.
 | Down (source without a volume), Play/Pause held | options: sources, open the app that plays, shuffle, repeat, stop, and the queue to jump to |
 | Menu | back; playback goes on |
 
+**From anywhere:** holding Play/Pause for half a second opens Now Playing over whatever is on screen, stock menus
+included, or goes back to it if it is already open. Any one FRKit app that is installed provides this. Not over a
+video player, nor on a screen that uses the hold itself (`-frkWantsHold:`). In code: `[FRKNowPlaying frkPresent]`.
+
 The screen can open by itself when something starts playing: see
 [Opening and closing](MediaCenter.md#opening-and-closing-now-playing). When its source ends, it moves on to another source that is playing, or closes. When playback failed it says
 why.

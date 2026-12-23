@@ -42,6 +42,13 @@ static NSArray *FRKNowPlayingScreens(void) {
     [stack pushController:[[self alloc] initWithSource:identifier]];
 }
 
++ (void)frkPresent {
+    id open = FRKNowPlayingScreens().lastObject;
+    BRControllerStack *stack = FRKApplicationStack();
+    if (!open) [self frkPresentSource:nil];
+    else if ([stack peekController] != open) [stack popToController:open];      // what is above it belongs to it
+}
+
 + (BOOL)frkOpenSource:(NSString *)identifier {
     NSString *why = [FRKMediaCenter openingInhibitor];
     if (why) { FRKLog(@"now playing: not opening for %@: %@", identifier, why); return NO; }

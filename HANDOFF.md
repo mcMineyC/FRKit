@@ -67,7 +67,8 @@ ldid -S tool        # fake signature; the box refuses unsigned binaries
 ## Testing UI on the device
 
 - `tools/drive.sh <ip> <AppName> <out.jpg|-> <commands>` presses keys and takes screenshots
-  (docs/08-debugging.md). Remote actions: 1 Menu, 3 Up, 4 Down, 5 Select, 6 Left, 7 Right, 10 Play/Pause.
+  (docs/08-debugging.md). Remote actions: 1 Menu, 3 Up, 4 Down, 5 Select, 6 Left, 7 Right, 10 Play/Pause,
+  11 Play/Pause held (an event of its own: use `key 11`, not `hold 10`).
 - The debug flag only takes effect at app load: after creating it, `killall AppleTV` once.
 - Add app-specific debug commands (`open`, demo data for a prompt, ...), so every screen is reachable
   without a real remote or a real backend.

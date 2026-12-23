@@ -32,7 +32,7 @@ Built-in commands:
 | Command | Effect |
 |---|---|
 | `snap` | write a screenshot |
-| `key <n>` | press and release remote action `n` (the `BRRemoteAction` number, e.g. 3 Up, 4 Down, 5 Select, 1 Menu, 10 Play/Pause) |
+| `key <n>` | press and release remote action `n` (the `BRRemoteAction` number, e.g. 3 Up, 4 Down, 5 Select, 1 Menu, 10 Play/Pause, 11 Play/Pause held) |
 | `hold <n> <seconds>` | hold remote action `n` |
 | `wait <seconds>` | pause the command queue |
 | `stack` | log the controller stack |
